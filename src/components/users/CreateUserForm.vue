@@ -1,0 +1,172 @@
+<template>
+  <div class="card">
+    <div class="p-0 card-body">
+      <form @submit.prevent="createUser" class="space-y-4">
+        <!-- First & Last Name -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">نام</span>
+            </label>
+            <input
+              v-model="firstName"
+              type="text"
+              placeholder="علی"
+              class="w-full input input-bordered"
+              required
+            />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">نام خانوادگی</span>
+            </label>
+            <input
+              v-model="lastName"
+              type="text"
+              placeholder="محمدی"
+              class="w-full input input-bordered"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">شماره موبایل</span>
+          </label>
+          <input
+            v-model="phone"
+            type="tel"
+            placeholder="0916***8891"
+            class="w-full input input-bordered"
+            required
+          />
+        </div>
+
+        <!-- Password -->
+        <div class="relative form-control">
+          <label class="label">
+            <span class="label-text">رمز عبور</span>
+          </label>
+          <input
+            v-model="password"
+            :type="showPassword ? 'text' : 'password'"
+            class="w-full input input-bordered"
+            required
+            placeholder="رمز عبور را وارد کنید"
+          />
+          <button
+            type="button"
+            class="flex absolute inset-y-0 left-0 items-center pl-3 mt-6 text-gray-500"
+            @click="showPassword = !showPassword"
+            tabindex="-1"
+          >
+            <EyeOff v-if="showPassword" class="w-5 h-5" />
+            <Eye v-else class="w-5 h-5" />
+          </button>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="relative form-control">
+          <label class="label">
+            <span class="label-text">تکرار رمز عبور</span>
+          </label>
+          <input
+            v-model="confirmPassword"
+            :type="showConfirmPassword ? 'text' : 'password'"
+            class="w-full input input-bordered"
+            required
+            placeholder="رمز عبور را دوباره وارد کنید"
+          />
+          <button
+            type="button"
+            class="flex absolute inset-y-0 left-0 items-center pl-3 mt-6 text-gray-500"
+            @click="showConfirmPassword = !showConfirmPassword"
+            tabindex="-1"
+          >
+            <EyeOff v-if="showConfirmPassword" class="w-5 h-5" />
+            <Eye v-else class="w-5 h-5" />
+          </button>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">جنسیت</span>
+          </label>
+          <select v-model="gender" class="w-full select select-bordered" required>
+            <option value="">انتخاب کنید</option>
+            <option value="male">اقا</option>
+            <option value="female">بانو</option>
+          </select>
+        </div>
+
+        <!-- Submit -->
+        <button class="mt-4 w-full btn btn-primary">ایجاد</button>
+      </form>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useToast } from '@/hooks/useToast'
+import { Eye, EyeOff } from 'lucide-vue-next'
+
+const emit = defineEmits<{
+  afterCreateUser: []
+}>()
+
+const firstName = ref('')
+const lastName = ref('')
+const gender = ref('')
+const phone = ref('')
+
+const password = ref('')
+const showPassword = ref(false)
+
+const confirmPassword = ref('')
+const showConfirmPassword = ref(false)
+
+const resetForm = () => {
+  const fields = [firstName, lastName, password, confirmPassword, gender, phone]
+  fields.forEach((f) => (f.value = ''))
+}
+
+const { showToast } = useToast()
+
+const createUser = async () => {
+  if (password.value !== confirmPassword.value) {
+    showToast('رمزعبور با تکرار ان تطابق ندارد.', 'error')
+    return null
+  }
+  try {
+    const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/signup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({
+        firstName: firstName.value,
+        lastName: lastName.value,
+        phone: phone.value,
+        password: password.value,
+        gender: gender.value,
+      }),
+    })
+
+    const json = await res.json()
+    if (!res.ok) throw new Error(json?.message || 'خطایی رخ داده است')
+
+    showToast('کاربر با موفقیت ایجاد شد', 'success')
+    resetForm()
+    emit('afterCreateUser')
+  } catch (ex) {
+    console.log('Error:💥💥💥', ex)
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+  }
+}
+</script>

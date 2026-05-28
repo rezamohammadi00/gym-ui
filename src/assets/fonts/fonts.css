@@ -1,0 +1,23 @@
+@font-face {
+  font-family: 'IRANSans';
+  src: url('@/assets/fonts/IRANSans/woff2/IRANSansWeb_Light.woff2') format('woff2');
+  font-weight: 300; /*font-light*/
+  font-style: normal;
+  font-display: swap; /* Improves performance by showing fallback font while loading */
+}
+
+@font-face {
+  font-family: 'IRANSans';
+  src: url('@/assets/fonts/IRANSans/woff2/IRANSansWeb_Medium.woff2') format('woff2');
+  font-weight: 500; /*font-medium*/
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSans';
+  src: url('@/assets/fonts/IRANSans/woff2/IRANSansWeb_Bold.woff2') format('woff2');
+  font-weight: 700; /*font-bold*/
+  font-style: normal;
+  font-display: swap;
+}

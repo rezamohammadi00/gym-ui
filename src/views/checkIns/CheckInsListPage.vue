@@ -1,0 +1,201 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { Dumbbell, MoreVertical, LucideDelete } from 'lucide-vue-next'
+import { toPersianDate } from '../../lib/utils/persianDate'
+import { useToast } from '@/hooks/useToast'
+import FilterBox from '@/components/UI/FilterBox.vue'
+import axios from 'axios'
+import DropdownItem from '@/components/UI/DropdownItem.vue'
+
+const currentPage = ref(1)
+const totalPages = ref(1)
+
+const resetPagination = () => {
+  currentPage.value = 1
+  totalPages.value = 1
+}
+
+const isError = ref(false)
+const isPending = ref(false)
+const totalCheckIn = ref('')
+const checkIns = ref<any[]>([])
+const getCheckIns = async ({
+  phone,
+  firstName,
+  lastName,
+}: {
+  phone?: string
+  firstName?: string
+  lastName?: string
+}) => {
+  isError.value = false
+  isPending.value = true
+
+  if (phone || firstName || lastName) {
+    resetPagination()
+  }
+  try {
+    const { data } = await axios.get(`${(import.meta as any).env.VITE_API_URL}/checkIns`, {
+      params: {
+        ...(phone && { phone }),
+        ...(firstName && { firstName }),
+        ...(lastName && { lastName }),
+        page: currentPage.value,
+        limit: 5,
+        // fields: 'firstName,phone',
+      },
+      headers: {
+        authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    })
+    totalCheckIn.value = data.data.totalCheckIn
+    checkIns.value = data.data.checkIns
+    totalPages.value = data.meta.totalPages
+  } catch (ex) {
+    isError.value = true
+    console.log('Error💥:', ex)
+  } finally {
+    isPending.value = false
+  }
+}
+
+const retry = () => {
+  getCheckIns({})
+}
+
+onMounted(() => {
+  getCheckIns({})
+})
+
+const { showToast } = useToast()
+
+const deleteCheckIn = async (id: string) => {
+  const isConfirmed = confirm('آیا از خروج کاربر ار باشگاه مطمئن هستید؟')
+  if (!isConfirmed) return
+
+  try {
+    const res = await fetch((import.meta as any).env.VITE_API_URL + '/checkIns/' + id, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    })
+
+    if (res.status !== 204) throw new Error('عملیات با شکست مواجه شد.')
+
+    showToast('کاربر از لیست افرادی که در باشگاه حضور دارن خارج شد.', 'success')
+  } catch (ex) {
+    console.log('Error💥:', ex)
+    showToast('خطا در اجرا عملیات.', 'error')
+  } finally {
+    getCheckIns({})
+  }
+}
+
+function goTo(page: number) {
+  currentPage.value = page
+  getCheckIns({})
+}
+</script>
+
+<template>
+  <div class="flex flex-col gap-4 md:min-h-[120vh]">
+    <div class="flex flex-col gap-1 items-center py-4 bg-primary">
+      <Dumbbell class="w-6 h-6" />
+      <h1 class="font-bold text-md">لیست کاربرانی که در باشگاه حضور دارند</h1>
+      <p class="text-sm text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
+    </div>
+    <div class="px-4">
+      <FilterBox @filter="getCheckIns" />
+    </div>
+    <div class="flex justify-center px-4">
+      <button
+        class="w-full btn btn-primary btn-outline md:max-w-[770px] btn-sm md:btn-md"
+        @click="getCheckIns({})"
+      >
+        به روزرسانی لیست
+      </button>
+    </div>
+    <div v-if="isPending" class="flex justify-center items-center">
+      <span class="loading loading-spinner loading-md"></span>
+    </div>
+    <div v-else-if="isError" class="mx-auto size-80">
+      <BaseErrorCard @retry="retry" />
+    </div>
+    <template v-else-if="!checkIns?.length">
+      <div class="flex justify-between mt-16">
+        <span class="mx-auto text-gray-200 underline text-bold underline-offset-2"
+          >هیچ کاربری یافت نشد.</span
+        >
+      </div>
+    </template>
+    <template v-else>
+      <div class="flex-1">
+        <table class="table w-full table-zebra table-sm">
+          <thead>
+            <tr class="text-right">
+              <th>نام</th>
+              <th>موبایل</th>
+              <th>ورود</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="checkIn in checkIns" :key="checkIn._id" class="text-right">
+              <td :class="checkIn?.userId?.gender === 'male' ? 'text-blue-500' : 'text-pink-500'">
+                {{ checkIn?.userId?.firstName || 'حدف شده' }} {{ checkIn?.userId?.lastName }}
+              </td>
+              <td>{{ checkIn?.userId?.phone || 'حدف شده' }}</td>
+              <td>{{ toPersianDate(checkIn.createdAt, { includeTime: true }).split(',')[1] }}</td>
+              <td>
+                <div class="dropdown dropdown-end dropdown-sm">
+                  <label tabindex="0" class="btn btn-ghost btn-sm">
+                    <MoreVertical class="w-4 h-4" />
+                  </label>
+
+                  <ul
+                    tabindex="0"
+                    class="z-10 p-2 w-48 shadow dropdown-content menu bg-base-300 rounded-box"
+                  >
+                    <DropdownItem
+                      :icon="LucideDelete"
+                      label="خروج کاربر از باشگاه"
+                      color="error"
+                      @click="deleteCheckIn(checkIn._id)"
+                    />
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="flex justify-center mt-8">
+          <div class="join">
+            <button
+              :disabled="currentPage === 1"
+              @click="goTo(currentPage - 1)"
+              :class="['join-item btn btn-sm', { 'btn-active btn-neutral': currentPage !== 1 }]"
+            >
+              «
+            </button>
+            <button class="join-item btn btn-sm">
+              {{ currentPage }}
+            </button>
+            <button
+              :class="[
+                'join-item btn btn-sm',
+                { 'btn-active btn-neutral': currentPage !== totalPages },
+              ]"
+              :disabled="currentPage === totalPages || totalPages === 0"
+              @click="goTo(currentPage + 1)"
+            >
+              »
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

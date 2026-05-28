@@ -1,2 +1,14 @@
 @import 'tailwindcss';
 @plugin "daisyui";
+
+@import './fonts//fonts.css';
+
+html {
+  direction: rtl;
+}
+
+body {
+  font-family: 'IRANSans', sans-serif;
+  font-weight: 500;
+  text-align: right;
+}
