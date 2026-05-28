@@ -12,7 +12,8 @@
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "commit": "cz"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
@@ -28,6 +29,7 @@
     "@vue/eslint-config-typescript": "^14.7.0",
     "@vue/tsconfig": "^0.9.1",
     "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
     "daisyui": "^5.5.20",
     "eslint": "^10.2.1",
     "eslint-config-prettier": "^10.1.8",
@@ -44,5 +46,10 @@
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
   }
 }
