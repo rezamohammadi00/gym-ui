@@ -4,13 +4,14 @@ import { useRouter } from 'vue-router'
 import { User, Bot, KeyRound, LogOut, BarChart, Trash2 } from 'lucide-vue-next'
 
 import { useUserStore } from '@/stores/user'
+import { api } from '@/lib/axios'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import ChangePassModal from '@/components/auth/ChangePassModal.vue'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import StatsModal from '@/components/profile/StatsModal.vue'
 import { useToast } from '@/hooks/useToast'
-import axios from 'axios'
 import InstallButton from '@/components/UI/InstallButton.vue'
+import type { IUser } from '@/types/user'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -48,7 +49,7 @@ const handleDeleteAssistant = async () => {
   if (!isConfirmed) return
 
   try {
-    const res = await axios.delete((import.meta as any).env.VITE_API_URL + '/users/assistant', {
+    await api.delete('/users/assistant', {
       headers: {
         'Content-Type': 'application/json',
         authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -56,15 +57,15 @@ const handleDeleteAssistant = async () => {
     })
     assistant.value = null
     showToast(' باموفقیت نقش دستیار از کاربر گرفته شد.', 'success')
-  } catch (ex) {
+  } catch {
     showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
   }
 }
 
-const assistant = ref<any>(null)
+const assistant = ref<IUser | null>(null)
 const getAssistant = async () => {
   try {
-    const res = await axios.get((import.meta as any).env.VITE_API_URL + '/users/assistant', {
+    const res = await api.get('/users/assistant', {
       headers: {
         'Content-Type': 'application/json',
         authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -102,25 +103,6 @@ onMounted(() => {
 
     <!-- Phone Info Card -->
     <div class="mx-auto w-full md:space-y-2 md:w-2xl">
-      <!-- <div class="card bg-base-100">
-        <div class="card-body">
-          <h3 class="mb-3 text-sm font-semibold opacity-60 sm:text-base">اطلاعات تماس</h3>
-          <div class="flex gap-3 items-center p-3 rounded-lg sm:p-4 bg-base-200">
-            <div
-              class="flex justify-center items-center w-10 h-10 rounded-full sm:w-12 sm:h-12 bg-primary/10 shrink-0"
-            >
-              <Phone class="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="text-xs opacity-60 sm:text-sm">شماره تماس</div>
-              <div class="text-sm font-medium truncate sm:text-base" dir="ltr">
-                {{ userStore?.user?.phone }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> -->
-
       <!-- Account Settings Card -->
       <div class="card bg-base-100" v-if="userStore?.role === 'owner'">
         <div class="card-body">

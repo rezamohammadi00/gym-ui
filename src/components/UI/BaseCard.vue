@@ -1,27 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { useSlots } from 'vue'
 
-const props = defineProps({
-  label: {
-    type: Number,
-    // required: true,
-  },
-  descriptionOfLabel: {
-    type: String,
-    // required: true,
-  },
-  //Fallthrough Attributes:
-  // style: {
-  //   type: String,
-  //   required: true,
-  // },
-})
 const emit = defineEmits(['mouseMoved'])
 
 const slots = useSlots()
 
 const handleMouseMove = () => {
-  console.log(props.label)
   emit('mouseMoved')
 }
 </script>

@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { User, Smartphone, Search } from 'lucide-vue-next'
 
 const emit = defineEmits<{
@@ -77,7 +77,7 @@ const reset = () => {
   filter()
 }
 
-const hasFilter = computed(() => phone.value || firstName.value || lastName.value)
+// const hasFilter = computed(() => phone.value || firstName.value || lastName.value)
 
 const filter = () =>
   emit('filter', { phone: phone.value, firstName: firstName.value, lastName: lastName.value })

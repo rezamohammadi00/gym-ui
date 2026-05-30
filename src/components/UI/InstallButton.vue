@@ -13,14 +13,24 @@
 import { Download } from 'lucide-vue-next'
 import { onMounted, onUnmounted, ref } from 'vue'
 
-// This will hold the deferred prompt event
-const installEvent = ref<any>(null)
+interface IBeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{
+    outcome: 'accepted' | 'dismissed'
+    platform: string
+  }>
+}
 
-const handleInstallPrompt = (e: any) => {
+// This will hold the deferred prompt event
+const installEvent = ref<IBeforeInstallPromptEvent | null>(null)
+
+const handleInstallPrompt = (e: Event) => {
+  const event = e as IBeforeInstallPromptEvent
+
   // Prevent the default mini-infobar from appearing on mobile
-  e.preventDefault()
+  event.preventDefault()
   // Stash the event so it can be triggered later.
-  installEvent.value = e
+  installEvent.value = event
 }
 
 onMounted(() => {
