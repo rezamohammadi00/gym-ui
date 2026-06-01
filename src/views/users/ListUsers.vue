@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import axios from 'axios'
 import {
   Users,
   MoreVertical,
   CalendarCheck,
-  SearchIcon,
   LucideDelete,
   Edit,
   LockIcon,
@@ -24,6 +22,7 @@ import DropdownItem from '@/components/UI/DropdownItem.vue'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import FilterBox from '@/components/UI/FilterBox.vue'
 import { useUserStore } from '@/stores/user'
+import { api } from '@/lib/axios'
 
 const userStore = useUserStore()
 const { showToast } = useToast()
@@ -59,7 +58,7 @@ const getUsers = async ({
   }
 
   try {
-    const { data } = await axios.get(`${(import.meta as any).env.VITE_API_URL}/users`, {
+    const { data } = await api.get('/users', {
       params: {
         ...(phone && { phone }),
         ...(firstName && { firstName }),
@@ -67,9 +66,6 @@ const getUsers = async ({
         page: currentPage.value,
         limit: 5,
         // fields: 'firstName,phone',
-      },
-      headers: {
-        authorization: `Bearer ${localStorage.getItem('token')}`,
       },
     })
     users.value = data.data.users
@@ -86,20 +82,12 @@ const getUsers = async ({
 
 const deleteUser = async (id: string) => {
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/users/' + id, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    })
-
-    if (res.status !== 204) throw new Error('عملیات با شکست مواجه شد.')
+    await api.delete('/users/' + id)
 
     showToast('کاربر باموفقیت حذف شد.', 'success')
   } catch (ex) {
     console.log('Error💥:', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
   }
 }
 
@@ -107,7 +95,7 @@ onMounted(() => {
   getUsers({})
 })
 
-const user = ref<any>({})
+const user = ref<IUser | null>(null)
 const modalsState = ref({
   edit: false,
   create: false,
@@ -115,11 +103,11 @@ const modalsState = ref({
   delete: false,
   changePass: false,
 })
-const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: string }) => {
+const handleModalToggle = ({ selected, modalName }: { selected: IUser; modalName: string }) => {
   if (selected) {
     user.value = selected
   } else {
-    user.value = {}
+    user.value = null
   }
 
   if (modalName === 'edit') {
@@ -135,7 +123,7 @@ const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: 
   }
 }
 const after = (modalName: string) => {
-  handleModalToggle({ modalName: modalName, selected: user })
+  handleModalToggle({ modalName: modalName, selected: user.value! as IUser })
   getUsers({})
 }
 
@@ -144,7 +132,8 @@ const handleDelete = async () => {
 
   if (!isConfirmed) return
 
-  await deleteUser(user.value._id)
+  if (!user.value?._id) return
+  await deleteUser(user.value?._id)
   after('delete')
 }
 
@@ -157,24 +146,16 @@ function goTo(page: number) {
   getUsers({})
 }
 
-const handleAssignRole = async ({ user }: any) => {
+const handleAssignRole = async ({ user }: { user: IUser }) => {
   const isConfirmed = confirm('آیا از انتخاب این کاربر بعنوان دستیار مطمئن هستید؟')
 
   if (!isConfirmed) return
 
   try {
-    const res = await axios.post(
-      (import.meta as any).env.VITE_API_URL + '/users/assistant',
-      { userId: user._id },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      },
-    )
+    await api.post('/users/assistant', { userId: user._id! })
     showToast('کاربر باموفقیت بعنوان دستیار انتخاب شد.', 'success')
-  } catch (ex: any) {
+  } catch (ex) {
+    console.log('Error💥:', ex)
     showToast('درحال حاضر شما دارای یک دستیار دارید.', 'error')
   }
 }
@@ -190,6 +171,15 @@ const handleAssignRole = async ({ user }: any) => {
     <div class="px-4">
       <FilterBox @filter="getUsers" />
     </div>
+    <div class="flex justify-center px-4" v-if="userStore?.role === 'owner'">
+      <button
+        class="w-full btn btn-primary btn-outline md:max-w-[770px] btn-sm md:btn-md"
+        @click="handleModalToggle({ selected: {} as IUser, modalName: 'create' })"
+      >
+        اضافه کردن کاربر جدید
+      </button>
+    </div>
+
     <div v-if="isPending" class="flex justify-center items-center">
       <span class="loading loading-spinner loading-md"></span>
     </div>
@@ -204,15 +194,6 @@ const handleAssignRole = async ({ user }: any) => {
       </div>
     </template>
     <template v-else>
-      <div class="flex justify-center px-4" v-if="userStore?.role === 'owner'">
-        <button
-          class="w-full btn btn-primary btn-outline md:max-w-[770px] btn-sm md:btn-md"
-          @click="handleModalToggle({ selected: {}, modalName: 'create' })"
-        >
-          اضافه کردن کاربر جدید
-        </button>
-      </div>
-
       <div class="flex-1">
         <table class="table w-full table-zebra table-sm">
           <thead>
@@ -220,6 +201,7 @@ const handleAssignRole = async ({ user }: any) => {
               <th>نام</th>
               <th>نام خانوادگی</th>
               <th>شماره موبایل</th>
+              <th>شماره کارت</th>
               <th v-if="userStore?.role === 'owner'">عملیات</th>
             </tr>
           </thead>
@@ -237,6 +219,7 @@ const handleAssignRole = async ({ user }: any) => {
                 <span class="font-medium">{{ user.lastName }}</span>
               </td>
               <td class="text-sm">{{ user.phone }}</td>
+              <td class="text-sm">{{ user?.cardId ? user.cardId : '-' }}</td>
               <td v-if="userStore?.role === 'owner'">
                 <div
                   :class="[
@@ -348,7 +331,7 @@ const handleAssignRole = async ({ user }: any) => {
         <div class="flex justify-center mb-8">
           <h1 class="text-lg font-bold">فرم ویرایش کاربر</h1>
         </div>
-        <UpdateUserForm @after="after('edit')" :user="user" />
+        <UpdateUserForm @after="after('edit')" :user="user!" />
       </BaseModal>
     </SlideTransition>
 
@@ -357,7 +340,7 @@ const handleAssignRole = async ({ user }: any) => {
         <div class="flex justify-center mb-8">
           <h1 class="text-lg font-bold">فرم ایجاد اشتراک برای کاربر</h1>
         </div>
-        <CreateSubscriptionForm @afterCreate="after('subscription')" :userId="user?._id" />
+        <CreateSubscriptionForm @afterCreate="after('subscription')" :userId="user?._id!" />
       </BaseModal>
     </SlideTransition>
 
@@ -366,7 +349,7 @@ const handleAssignRole = async ({ user }: any) => {
         <div class="flex justify-center mb-8">
           <h1 class="text-lg font-bold">فرم تغییر رمزعبور کاربر</h1>
         </div>
-        <ChangePassModal @after="after('changePass')" :user="user" />
+        <ChangePassModal @after="after('changePass')" :user="user!" />
       </BaseModal>
     </SlideTransition>
   </div>

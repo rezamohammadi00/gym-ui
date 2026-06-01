@@ -6,4 +6,5 @@ export type IUser = {
   confirmPassword?: string
   gender: string
   phone: string
+  cardId?: string
 }

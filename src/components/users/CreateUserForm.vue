@@ -30,6 +30,18 @@
             />
           </div>
         </div>
+        <!-- Phone -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">شماره کارت</span>
+          </label>
+          <input
+            v-model="cardId"
+            type="text"
+            placeholder="12345678901234567890"
+            class="w-full input input-bordered"
+          />
+        </div>
 
         <!-- Phone -->
         <div class="form-control">
@@ -112,8 +124,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import { useToast } from '@/hooks/useToast'
 import { Eye, EyeOff } from 'lucide-vue-next'
+import { api } from '@/lib/axios'
 
 const emit = defineEmits<{
   afterCreateUser: []
@@ -123,7 +137,7 @@ const firstName = ref('')
 const lastName = ref('')
 const gender = ref('')
 const phone = ref('')
-
+const cardId = ref('')
 const password = ref('')
 const showPassword = ref(false)
 
@@ -131,7 +145,7 @@ const confirmPassword = ref('')
 const showConfirmPassword = ref(false)
 
 const resetForm = () => {
-  const fields = [firstName, lastName, password, confirmPassword, gender, phone]
+  const fields = [firstName, lastName, password, confirmPassword, gender, phone, cardId]
   fields.forEach((f) => (f.value = ''))
 }
 
@@ -143,23 +157,14 @@ const createUser = async () => {
     return null
   }
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/signup', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-      body: JSON.stringify({
-        firstName: firstName.value,
-        lastName: lastName.value,
-        phone: phone.value,
-        password: password.value,
-        gender: gender.value,
-      }),
+    await api.post('/auth/signup', {
+      firstName: firstName.value,
+      lastName: lastName.value,
+      phone: phone.value,
+      cardId: cardId.value,
+      password: password.value,
+      gender: gender.value,
     })
-
-    const json = await res.json()
-    if (!res.ok) throw new Error(json?.message || 'خطایی رخ داده است')
 
     showToast('کاربر با موفقیت ایجاد شد', 'success')
     resetForm()

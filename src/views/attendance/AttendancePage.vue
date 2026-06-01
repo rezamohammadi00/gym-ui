@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import axios from 'axios'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { api } from '@/lib/axios'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -70,23 +71,20 @@ const handleSubmit = async () => {
     status.value = 'loading'
     message.value = 'در حال بررسی حضور...'
 
-    const { data } = await axios.post('/check-ins/scan', {
+    await api.post('/checkIns/scan', {
       cardId,
     })
 
     status.value = 'success'
-    message.value = `خوش آمدید ${data.name}`
+    message.value = 'عملیات باموفقیت انجام شد'
 
     await successAudio.play()
 
     resetUI()
-  } catch (error: any) {
+  } catch {
+    message.value = 'خطایی رخ داده است'
     status.value = 'error'
-
-    message.value = error?.response?.data?.message || 'خطایی رخ داده است'
-
     await errorAudio.play()
-
     resetUI()
   }
 }

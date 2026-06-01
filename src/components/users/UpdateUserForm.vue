@@ -44,6 +44,19 @@
             required
           />
         </div>
+
+        <!-- Card ID -->
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">شماره کارت</span>
+          </label>
+          <input
+            v-model="cardId"
+            type="text"
+            placeholder="12345678901234567890"
+            class="w-full input input-bordered"
+          />
+        </div>
         <!-- Gender -->
         <div class="form-control">
           <label class="label">
@@ -65,8 +78,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import { useToast } from '@/hooks/useToast'
 import type { IUser } from '@/types/user'
+import { api } from '@/lib/axios'
 
 const emit = defineEmits<{
   after: []
@@ -83,30 +98,21 @@ const firstName = ref(props.user?.firstName)
 const lastName = ref(props.user?.lastName)
 const gender = ref(props.user?.gender)
 const phone = ref(props.user?.phone)
-
+const cardId = ref(props.user?.cardId)
 const resetForm = () => {
-  const fields = [firstName, lastName, gender, phone]
+  const fields = [firstName, lastName, gender, phone, cardId]
   fields.forEach((f) => (f.value = ''))
 }
 
 const updateUser = async () => {
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/users/' + props.user._id, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-      body: JSON.stringify({
-        firstName: firstName.value,
-        lastName: lastName.value,
-        phone: phone.value,
-        gender: gender.value,
-      }),
+    await api.post('/users/' + props.user._id, {
+      firstName: firstName.value,
+      lastName: lastName.value,
+      phone: phone.value,
+      gender: gender.value,
+      cardId: cardId.value,
     })
-
-    const json = await res.json()
-    if (!res.ok) throw new Error(json?.message || 'خطایی رخ داده است')
 
     showToast('کاربر با موفقیت ویرایش شد', 'success')
     resetForm()
