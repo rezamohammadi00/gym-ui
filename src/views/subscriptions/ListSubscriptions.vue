@@ -166,9 +166,9 @@ const goTo = (page: number) => {
             <tr class="text-right">
               <th>نام</th>
               <th>موبایل</th>
-              <th>شماره</th>
-              <th>نوع</th>
-              <th>شروع <span class="text-accent">-</span> پایان</th>
+              <th>کارت</th>
+              <th>اشتراک</th>
+              <!-- <th>شروع <span class="text-accent">-</span> پایان</th> -->
               <!-- <th>پایان</th> -->
               <th>عملیات</th>
             </tr>
@@ -194,14 +194,16 @@ const goTo = (page: number) => {
               </td>
               <td>{{ subscription?.userId?.phone }}</td>
               <td>{{ subscription?.userId?.cardId || '-' }}</td>
-              <td>{{ subscription.subscriptionPlanId.name }}</td>
-              <!-- <td>{{ toPersianDate(subscription.createdAt, { includeYear: true }) }}</td> -->
               <td>
-                {{ toPersianDate(subscription.createdAt) }}
-                <span class="text-accent">-</span>
-                {{ toPersianDate(subscription.endAt) }}
+                <div class="textarea-sm space-y-1">
+                  <div>{{ subscription?.subscriptionPlanId?.name }}</div>
+                  <div>
+                    {{ toPersianDate(subscription?.createdAt) }}
+                    <span class="text-accent">-></span>
+                    {{ toPersianDate(subscription?.endAt) }}
+                  </div>
+                </div>
               </td>
-              <!-- <td>{{ toPersianDate(subscription.endAt) }}</td> -->
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">
                   <label tabindex="0" class="btn btn-ghost btn-sm">
