@@ -61,6 +61,7 @@ import { Eye, EyeOff } from 'lucide-vue-next'
 
 import { useUserStore } from '@/stores/user'
 import { useToast } from '@/hooks/useToast' // Adjust path as needed
+import { storage } from '@/lib/utils/storage'
 
 const { showToast } = useToast()
 
@@ -73,6 +74,9 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
+//SET tenantId IN localStorage
+storage.setTenantId((route?.query?.id ?? '') as string)
+
 const login = async () => {
   try {
     const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/login', {
@@ -83,7 +87,7 @@ const login = async () => {
       body: JSON.stringify({
         phone: phone.value,
         password: password.value,
-        tenantId: route?.query?.id ?? '',
+        tenantId: storage.getTenantId() ?? '',
       }),
     })
     const json = await res.json()
