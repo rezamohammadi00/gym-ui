@@ -41,40 +41,29 @@ const resetPagination = () => {
 
 const totalUser = ref('')
 
-const getUsers = async ({
-  phone,
-  firstName,
-  lastName,
-}: {
-  phone?: string
-  firstName?: string
-  lastName?: string
-}) => {
+const search = ref('')
+const getUsers = async ({ search: searchTerm }: { search: string }) => {
   isError.value = false
   isPending.value = true
 
-  if (phone || firstName || lastName) {
+  if (searchTerm !== search.value) {
     resetPagination()
+    search.value = searchTerm
   }
 
   try {
     const { data } = await api.get('/users', {
       params: {
-        ...(phone && { phone }),
-        ...(firstName && { firstName }),
-        ...(lastName && { lastName }),
+        ...(search.value && { search: search.value }),
         page: currentPage.value,
         limit: 5,
-        // fields: 'firstName,phone',
       },
     })
     users.value = data.data.users
-    // currentPage.value = data.meta.page
     totalPages.value = data.meta.totalPages
     totalUser.value = data?.meta?.total
-  } catch (ex) {
+  } catch {
     isError.value = true
-    console.log('Error💥:', ex)
   } finally {
     isPending.value = false
   }
@@ -92,7 +81,7 @@ const deleteUser = async (id: string) => {
 }
 
 onMounted(() => {
-  getUsers({})
+  getUsers({ search: search.value })
 })
 
 const user = ref<IUser | null>(null)
@@ -124,7 +113,7 @@ const handleModalToggle = ({ selected, modalName }: { selected: IUser; modalName
 }
 const after = (modalName: string) => {
   handleModalToggle({ modalName: modalName, selected: user.value! as IUser })
-  getUsers({})
+  getUsers({ search: search.value })
 }
 
 const handleDelete = async () => {
@@ -138,12 +127,12 @@ const handleDelete = async () => {
 }
 
 const retry = () => {
-  getUsers({})
+  getUsers({ search: search.value })
 }
 
 function goTo(page: number) {
   currentPage.value = page
-  getUsers({})
+  getUsers({ search: search.value })
 }
 
 const handleAssignRole = async ({ user }: { user: IUser }) => {
@@ -198,9 +187,8 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
         <table class="table w-full table-zebra table-sm">
           <thead>
             <tr class="text-right">
-              <th>نام</th>
-              <th>نام خانوادگی</th>
-              <th>شماره موبایل</th>
+              <th>نام و نام‌خانوادگی</th>
+              <th>موبایل</th>
               <th>شماره کارت</th>
               <th v-if="userStore?.role === 'owner'">عملیات</th>
             </tr>
@@ -212,11 +200,21 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
               :key="user._id"
               class="text-right transition-colors hover:bg-base-200/50"
             >
-              <td :class="user.gender === 'male' ? 'text-blue-500' : 'text-pink-500'">
-                {{ user.firstName }}
-              </td>
               <td>
-                <span class="font-medium">{{ user.lastName }}</span>
+                <div>
+                  <div
+                    :class="[
+                      'text-sm',
+                      {
+                        'text-blue-500': user.gender === 'male',
+                        'text-pink-500': user.gender !== 'male',
+                      },
+                    ]"
+                  >
+                    {{ user.firstName }}
+                  </div>
+                  <div class="text-sm">{{ user.lastName }}</div>
+                </div>
               </td>
               <td class="text-sm">{{ user.phone }}</td>
               <td class="text-sm">{{ user?.cardId ? user.cardId : '-' }}</td>

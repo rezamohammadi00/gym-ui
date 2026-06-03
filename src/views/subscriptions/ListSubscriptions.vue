@@ -30,27 +30,19 @@ const isPending = ref(false)
 
 const totalSubscription = ref('')
 const subscriptions = ref<any[]>([])
-const getSubscriptions = async ({
-  phone,
-  firstName,
-  lastName,
-}: {
-  phone?: string
-  firstName?: string
-  lastName?: string
-}) => {
+const search = ref('')
+const getSubscriptions = async ({ search: searchTerm }: { search: string }) => {
   isError.value = false
   isPending.value = true
 
-  if (phone || firstName || lastName) {
+  if (searchTerm !== search.value) {
     resetPagination()
+    search.value = searchTerm
   }
   try {
     const { data } = await axios.get(`${(import.meta as any).env.VITE_API_URL}/subscriptions`, {
       params: {
-        ...(phone && { phone }),
-        ...(firstName && { firstName }),
-        ...(lastName && { lastName }),
+        ...(search.value && { search: search.value }),
         page: currentPage.value,
         limit: 5,
         // fields: 'firstName,phone',
@@ -62,18 +54,17 @@ const getSubscriptions = async ({
     subscriptions.value = data.data.subscriptions
     totalPages.value = data.meta.totalPages
     totalSubscription.value = data?.meta?.total
-  } catch (ex) {
+  } catch {
     isError.value = true
-    console.log('Error💥:', ex)
   } finally {
     isPending.value = false
   }
 }
 onMounted(() => {
-  getSubscriptions({})
+  getSubscriptions({ search: search.value })
 })
 const retry = () => {
-  getSubscriptions({})
+  getSubscriptions({ search: search.value })
 }
 
 const deleteSubscription = async (id: string) => {
@@ -96,7 +87,7 @@ const deleteSubscription = async (id: string) => {
     console.log('Error💥:', ex)
     showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
   } finally {
-    getSubscriptions({})
+    getSubscriptions({ search: search.value })
   }
 }
 
@@ -133,7 +124,7 @@ const createCheckIn = async ({ userId }: { userId: string }) => {
 
 const goTo = (page: number) => {
   currentPage.value = page
-  getSubscriptions({})
+  getSubscriptions({ search: search.value })
 }
 </script>
 
@@ -175,25 +166,42 @@ const goTo = (page: number) => {
             <tr class="text-right">
               <th>نام</th>
               <th>موبایل</th>
+              <th>شماره</th>
               <th>نوع</th>
-              <th>شروع</th>
-              <th>پایان</th>
+              <th>شروع <span class="text-accent">-</span> پایان</th>
+              <!-- <th>پایان</th> -->
               <th>عملیات</th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-for="subscription in subscriptions" :key="subscription._id" class="text-right">
-              <td
-                :class="subscription?.userId?.gender === 'male' ? 'text-blue-500' : 'text-pink-500'"
-              >
-                {{ subscription?.userId?.firstName }} {{ subscription?.userId?.lastName }}
+              <td>
+                <div>
+                  <div
+                    :class="[
+                      'text-sm',
+                      {
+                        'text-blue-500': subscription.userId.gender === 'male',
+                        'text-pink-500': subscription.userId.gender !== 'male',
+                      },
+                    ]"
+                  >
+                    {{ subscription.userId.firstName }}
+                  </div>
+                  <div class="text-sm">{{ subscription.userId.lastName }}</div>
+                </div>
               </td>
               <td>{{ subscription?.userId?.phone }}</td>
+              <td>{{ subscription?.userId?.cardId || '-' }}</td>
               <td>{{ subscription.subscriptionPlanId.name }}</td>
               <!-- <td>{{ toPersianDate(subscription.createdAt, { includeYear: true }) }}</td> -->
-              <td>{{ toPersianDate(subscription.createdAt) }}</td>
-              <td>{{ toPersianDate(subscription.endAt) }}</td>
+              <td>
+                {{ toPersianDate(subscription.createdAt) }}
+                <span class="text-accent">-</span>
+                {{ toPersianDate(subscription.endAt) }}
+              </td>
+              <!-- <td>{{ toPersianDate(subscription.endAt) }}</td> -->
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">
                   <label tabindex="0" class="btn btn-ghost btn-sm">

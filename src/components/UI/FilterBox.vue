@@ -1,57 +1,19 @@
 <template>
   <div class="">
     <div class="grid grid-cols-1 gap-3 mx-auto max-w-3xl">
-      <div class="flex gap-2">
-        <!-- First Name -->
-        <div class="flex gap-2 items-center w-full input input-bordered input-sm md:input-md">
-          <User class="w-4 h-4 text-base-content/40 shrink-0" />
-          <input
-            v-model="firstName"
-            type="text"
-            class="text-sm grow"
-            placeholder="نام..."
-            @keyup.enter="filter"
-          />
-        </div>
-
-        <!-- Last Name -->
-        <div class="flex gap-2 items-center w-full input input-bordered input-sm md:input-md">
-          <User class="w-4 h-4 text-base-content/40 shrink-0" />
-          <input
-            v-model="lastName"
-            type="text"
-            class="text-sm grow"
-            placeholder="نام خانوادگی..."
-            @keyup.enter="filter"
-          />
-        </div>
-      </div>
-
-      <!-- Phone -->
       <div class="flex gap-2 items-center w-full input input-bordered input-sm md:input-md">
-        <Smartphone class="w-4 h-4 text-base-content/40 shrink-0" />
+        <!-- search-->
         <input
-          v-model="phone"
+          v-model="search"
           type="text"
           class="text-sm grow"
-          placeholder="09xxxxxxxxx"
+          placeholder="جستوجو..."
           @keyup.enter="filter"
         />
-      </div>
-
-      <!-- Buttons -->
-      <div class="flex gap-2 items-center">
-        <button
-          class="flex-1 gap-2 btn btn-primary btn-sm md:btn-md"
-          :disabled="!firstName && !lastName && !phone"
-          @click="filter"
-        >
-          <Search class="w-4 h-4" />
-          جستجو
-        </button>
-        <button class="flex-1 gap-2 btn btn-error btn-sm md:btn-md" @click="reset">
-          حذف فیلتر
-        </button>
+        <!-- Buttons -->
+        <div class="flex gap-2 items-center">
+          <X v-if="search" @click="reset" class="cursor-pointer hover:opacity-75 size-4" />
+        </div>
       </div>
     </div>
   </div>
@@ -59,26 +21,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { User, Smartphone, Search } from 'lucide-vue-next'
+import { ref, watch } from 'vue'
+import { X } from 'lucide-vue-next'
 
 const emit = defineEmits<{
-  filter: [value: { phone: string; firstName: string; lastName: string }]
+  filter: [value: { search: string }]
 }>()
 
-const phone = ref('')
-const firstName = ref('')
-const lastName = ref('')
+const search = ref('')
+
+const filter = () => emit('filter', { search: search.value })
 
 const reset = () => {
-  phone.value = ''
-  firstName.value = ''
-  lastName.value = ''
+  search.value = ''
   filter()
 }
 
-// const hasFilter = computed(() => phone.value || firstName.value || lastName.value)
-
-const filter = () =>
-  emit('filter', { phone: phone.value, firstName: firstName.value, lastName: lastName.value })
+watch(search, () => {
+  const timer = setTimeout(filter, 700)
+  return () => clearTimeout(timer)
+})
 </script>

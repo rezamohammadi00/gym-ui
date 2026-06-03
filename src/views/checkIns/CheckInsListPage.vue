@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { Dumbbell, MoreVertical, LucideDelete } from 'lucide-vue-next'
-import { toPersianDate } from '../../lib/utils/persianDate'
-import { useToast } from '@/hooks/useToast'
+
 import FilterBox from '@/components/UI/FilterBox.vue'
-import axios from 'axios'
 import DropdownItem from '@/components/UI/DropdownItem.vue'
+import { useToast } from '@/hooks/useToast'
+import { api } from '@/lib/axios'
+import { toPersianDate } from '@/lib/utils/persianDate'
 
 const currentPage = ref(1)
 const totalPages = ref(1)
@@ -19,52 +20,40 @@ const isError = ref(false)
 const isPending = ref(false)
 const totalCheckIn = ref('')
 const checkIns = ref<any[]>([])
-const getCheckIns = async ({
-  phone,
-  firstName,
-  lastName,
-}: {
-  phone?: string
-  firstName?: string
-  lastName?: string
-}) => {
+
+const search = ref('')
+const getCheckIns = async ({ search: searchTerm }: { search: string }) => {
   isError.value = false
   isPending.value = true
 
-  if (phone || firstName || lastName) {
+  if (searchTerm !== search.value) {
     resetPagination()
+    search.value = searchTerm
   }
   try {
-    const { data } = await axios.get(`${(import.meta as any).env.VITE_API_URL}/checkIns`, {
+    const { data } = await api.get(`/checkIns`, {
       params: {
-        ...(phone && { phone }),
-        ...(firstName && { firstName }),
-        ...(lastName && { lastName }),
+        ...(search.value && { search: search.value }),
         page: currentPage.value,
         limit: 5,
-        // fields: 'firstName,phone',
-      },
-      headers: {
-        authorization: `Bearer ${localStorage.getItem('token')}`,
       },
     })
     totalCheckIn.value = data.data.totalCheckIn
     checkIns.value = data.data.checkIns
     totalPages.value = data.meta.totalPages
-  } catch (ex) {
+  } catch {
     isError.value = true
-    console.log('Error💥:', ex)
   } finally {
     isPending.value = false
   }
 }
 
 const retry = () => {
-  getCheckIns({})
+  getCheckIns({ search: search.value })
 }
 
 onMounted(() => {
-  getCheckIns({})
+  getCheckIns({ search: search.value })
 })
 
 const { showToast } = useToast()
@@ -89,13 +78,13 @@ const deleteCheckIn = async (id: string) => {
     console.log('Error💥:', ex)
     showToast('خطا در اجرا عملیات.', 'error')
   } finally {
-    getCheckIns({})
+    getCheckIns({ search: search.value })
   }
 }
 
 function goTo(page: number) {
   currentPage.value = page
-  getCheckIns({})
+  getCheckIns({ search: search.value })
 }
 </script>
 
@@ -112,7 +101,7 @@ function goTo(page: number) {
     <div class="flex justify-center px-4">
       <button
         class="w-full btn btn-primary btn-outline md:max-w-[770px] btn-sm md:btn-md"
-        @click="getCheckIns({})"
+        @click="getCheckIns({ search })"
       >
         به روزرسانی لیست
       </button>
@@ -135,8 +124,9 @@ function goTo(page: number) {
         <table class="table w-full table-zebra table-sm">
           <thead>
             <tr class="text-right">
-              <th>نام</th>
+              <th>نام و نام‌خانوادگی</th>
               <th>موبایل</th>
+              <th>شماره کارت</th>
               <th>ورود</th>
               <th>عملیات</th>
             </tr>
@@ -144,10 +134,24 @@ function goTo(page: number) {
 
           <tbody>
             <tr v-for="checkIn in checkIns" :key="checkIn._id" class="text-right">
-              <td :class="checkIn?.userId?.gender === 'male' ? 'text-blue-500' : 'text-pink-500'">
-                {{ checkIn?.userId?.firstName || 'حدف شده' }} {{ checkIn?.userId?.lastName }}
+              <td>
+                <div>
+                  <div
+                    :class="[
+                      'text-sm',
+                      {
+                        'text-blue-500': checkIn?.userId.gender === 'male',
+                        'text-pink-500': checkIn?.userId.gender !== 'male',
+                      },
+                    ]"
+                  >
+                    {{ checkIn?.userId.firstName }}
+                  </div>
+                  <div class="text-sm">{{ checkIn?.userId.lastName }}</div>
+                </div>
               </td>
               <td>{{ checkIn?.userId?.phone || 'حدف شده' }}</td>
+              <td>{{ checkIn?.userId?.cardId || '-' }}</td>
               <td>{{ toPersianDate(checkIn.createdAt, { includeTime: true }).split(',')[1] }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">
