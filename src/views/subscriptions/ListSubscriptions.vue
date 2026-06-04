@@ -15,6 +15,8 @@ import FilterBox from '@/components/UI/FilterBox.vue'
 import DropdownItem from '@/components/UI/DropdownItem.vue'
 import { useUserStore } from '@/stores/user'
 
+const isShowingCard = ref(false)
+
 const { showToast } = useToast()
 const userStore = useUserStore()
 const router = useRouter()
@@ -165,11 +167,22 @@ const goTo = (page: number) => {
           <thead>
             <tr class="text-right">
               <th>نام</th>
-              <th>موبایل</th>
-              <th>کارت</th>
+              <th
+                @click="isShowingCard = !isShowingCard"
+                v-if="!isShowingCard"
+                class="indicator cursor-pointer"
+              >
+                موبایل
+                <span class="indicator-item indicator-center badge badge-xs badge-warning"></span>
+              </th>
+              <th @click="isShowingCard = !isShowingCard" class="indicator cursor-pointer" v-else>
+                کارت<span
+                  class="indicator-item indicator-center badge badge-xs badge-warning"
+                ></span>
+              </th>
               <th>اشتراک</th>
-              <!-- <th>شروع <span class="text-accent">-</span> پایان</th> -->
-              <!-- <th>پایان</th> -->
+              <th>شروع</th>
+              <th>پایان</th>
               <th>عملیات</th>
             </tr>
           </thead>
@@ -192,18 +205,12 @@ const goTo = (page: number) => {
                   <div class="text-sm">{{ subscription.userId.lastName }}</div>
                 </div>
               </td>
-              <td>{{ subscription?.userId?.phone }}</td>
-              <td>{{ subscription?.userId?.cardId || '-' }}</td>
-              <td>
-                <div class="textarea-sm space-y-1">
-                  <div>{{ subscription?.subscriptionPlanId?.name }}</div>
-                  <div>
-                    {{ toPersianDate(subscription?.createdAt) }}
-                    <span class="text-accent">-></span>
-                    {{ toPersianDate(subscription?.endAt) }}
-                  </div>
-                </div>
-              </td>
+              <td v-if="!isShowingCard">{{ subscription?.userId?.phone }}</td>
+              <td v-else>{{ subscription?.userId?.cardId }}</td>
+              <!-- <td>{{ subscription?.userId?.cardId || '-' }}</td> -->
+              <td>{{ subscription?.subscriptionPlanId?.name }}</td>
+              <td>{{ toPersianDate(subscription?.createdAt) }}</td>
+              <td>{{ toPersianDate(subscription?.endAt) }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">
                   <label tabindex="0" class="btn btn-ghost btn-sm">
