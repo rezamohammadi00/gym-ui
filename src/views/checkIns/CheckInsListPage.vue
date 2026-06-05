@@ -21,6 +21,7 @@ const resetPagination = () => {
 const isError = ref(false)
 const isPending = ref(false)
 const totalCheckIn = ref('')
+const totalCheckOut = ref('')
 const checkIns = ref<any[]>([])
 
 const search = ref('')
@@ -41,6 +42,7 @@ const getCheckIns = async ({ search: searchTerm }: { search: string }) => {
       },
     })
     totalCheckIn.value = data?.meta?.total
+    totalCheckOut.value = data?.meta?.totalCheckouts
     checkIns.value = data.data.checkIns
     totalPages.value = data.meta.totalPages
   } catch {
@@ -95,7 +97,8 @@ function goTo(page: number) {
     <div class="flex flex-col gap-1 items-center py-4 bg-primary">
       <Dumbbell class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کاربرانی که در باشگاه حضور دارند</h1>
-      <p class="text-sm text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
+      <p class="text-xs text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
+      <p class="text-xs text-gray-300">تعداد افراد خارج شده: {{ totalCheckOut || 0 }}</p>
     </div>
     <div class="px-4">
       <FilterBox @filter="getCheckIns" />
@@ -126,7 +129,7 @@ function goTo(page: number) {
         <table class="table w-full table-zebra table-sm">
           <thead>
             <tr class="text-right">
-              <th>نام و نام‌خانوادگی</th>
+              <th>نام</th>
               <th
                 @click="isShowingCard = !isShowingCard"
                 v-if="!isShowingCard"
@@ -141,6 +144,7 @@ function goTo(page: number) {
               >
                 کارت
               </th>
+              <th>اشتراک</th>
               <th>ورود</th>
               <th>عملیات</th>
             </tr>
@@ -166,6 +170,7 @@ function goTo(page: number) {
               </td>
               <td v-if="!isShowingCard">{{ checkIn?.userId?.phone }}</td>
               <td v-else>{{ checkIn?.userId?.cardId || '-' }}</td>
+              <td>{{ checkIn?.subscriptionId?.subscriptionPlanId?.name }}</td>
               <td>{{ toPersianDate(checkIn.createdAt, { includeTime: true }).split(',')[1] }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">

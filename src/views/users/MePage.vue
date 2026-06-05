@@ -203,6 +203,9 @@ const after = () => {
             </div>
           </div>
 
+          <div class="mt-4 lg:hidden">
+            <InstallButton />
+          </div>
           <!-- Check-in/Check-out Actions -->
           <div class="flex">
             <button
@@ -390,9 +393,6 @@ const after = () => {
         <LogOut class="w-5 h-5" />
         خروج از حساب کاربری
       </button>
-      <div class="mt-8 lg:hidden">
-        <InstallButton />
-      </div>
     </div>
   </div>
   <SlideTransition>

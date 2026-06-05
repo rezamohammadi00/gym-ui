@@ -103,6 +103,9 @@ onMounted(() => {
 
     <!-- Phone Info Card -->
     <div class="mx-auto w-full md:space-y-2 md:w-2xl">
+      <div class="mb-4">
+        <InstallButton class="btn-sm md:btn-lg" />
+      </div>
       <!-- Account Settings Card -->
       <div class="card bg-base-100" v-if="userStore?.role === 'owner'">
         <div class="card-body">
@@ -190,9 +193,6 @@ onMounted(() => {
         <LogOut class="w-5 h-5" />
         خروج از حساب کاربری
       </button>
-      <div class="mt-4">
-        <InstallButton class="btn-sm md:btn-lg" />
-      </div>
     </div>
   </div>
   <SlideTransition>
