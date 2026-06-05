@@ -46,7 +46,10 @@
           </div>
 
           <div class="mt-6 form-control">
-            <button class="w-full btn btn-primary">ورود</button>
+            <button class="w-full btn btn-primary" :disabled="isPending">
+              <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
+              <span v-else>ورود</span>
+            </button>
           </div>
         </form>
       </div>
@@ -77,7 +80,9 @@ const userStore = useUserStore()
 //SET tenantId IN localStorage
 storage.setTenantId((route?.query?.id ?? '') as string)
 
+const isPending = ref(false)
 const login = async () => {
+  isPending.value = true
   try {
     const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/login', {
       method: 'POST',
@@ -97,10 +102,9 @@ const login = async () => {
     userStore.login(json.token)
     userStore.setUser(json.data.user)
     router.replace('/')
-  } catch (ex) {
-    console.log('Error💥:', ex)
-    // showToast(ex?.message, 'error', 4000)
-    showToast('شماره موبایل یا رمز عبور وارد شده نادرست است.', 'error', 4000)
+  } catch {
+    showToast('شماره موبایل یا رمز عبور وارد شده نادرست است.', 'error')
   }
+  isPending.value = false
 }
 </script>

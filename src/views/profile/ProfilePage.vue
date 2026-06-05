@@ -12,14 +12,14 @@ import StatsModal from '@/components/profile/StatsModal.vue'
 import { useToast } from '@/hooks/useToast'
 import InstallButton from '@/components/UI/InstallButton.vue'
 import type { IUser } from '@/types/user'
+import { storage } from '@/lib/utils/storage'
 
 const router = useRouter()
 const userStore = useUserStore()
 
 const logout = () => {
-  const tenantId = userStore.user.tenantId
   userStore.logout()
-  router.replace(`/auth/login?id=${tenantId}`)
+  router.replace(`/auth/login?id=${storage.getTenantId() ?? ''}`)
 }
 
 const modalsState = ref({
@@ -58,7 +58,7 @@ const handleDeleteAssistant = async () => {
     assistant.value = null
     showToast(' باموفقیت نقش دستیار از کاربر گرفته شد.', 'success')
   } catch {
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
   }
 }
 

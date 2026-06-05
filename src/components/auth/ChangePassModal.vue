@@ -48,7 +48,10 @@
         </div>
 
         <!-- Submit -->
-        <button class="mt-4 w-full btn btn-primary">اعمال تغییر</button>
+        <button class="mt-4 w-full btn btn-primary" :disabled="isPending">
+          <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
+          {{ isPending ? 'در حال اعمال...' : 'اعمال تغییر' }}
+        </button>
       </form>
     </div>
   </div>
@@ -59,7 +62,6 @@ import { ref } from 'vue'
 
 import { useToast } from '@/hooks/useToast'
 import type { IUser } from '@/types/user'
-import { useUserStore } from '@/stores/user'
 
 const props = defineProps<{ user: IUser }>()
 const emit = defineEmits<{ after: [] }>()
@@ -75,13 +77,14 @@ const resetForm = () => {
 }
 
 const { showToast } = useToast()
-const userStore = useUserStore()
+const isPending = ref(false)
 
 const updatePass = async () => {
   if (password.value !== confirmPassword.value) {
     showToast('رمزعبور با تکرار ان تطابق ندارد.', 'error')
     return null
   }
+  isPending.value = true
   try {
     const res = await fetch(
       (import.meta as any).env.VITE_API_URL +
@@ -101,13 +104,13 @@ const updatePass = async () => {
     if (!res.ok) throw new Error('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.')
 
     showToast('رمزعبور باموفقیت تغییر کرد.', 'success')
-    // userStore.logout()
 
     resetForm()
     emit('after')
-  } catch (ex) {
-    console.log('Error:💥💥💥', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+  } catch {
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+  } finally {
+    isPending.value = false
   }
 }
 </script>

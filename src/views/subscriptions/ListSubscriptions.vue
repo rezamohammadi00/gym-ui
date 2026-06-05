@@ -87,7 +87,7 @@ const deleteSubscription = async (id: string) => {
     showToast('اشتراک کاربر باموفقیت لغو شد.', 'success')
   } catch (ex) {
     console.log('Error💥:', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
   } finally {
     getSubscriptions({ search: search.value })
   }
@@ -114,12 +114,10 @@ const createCheckIn = async ({ userId }: { userId: string }) => {
 
     showToast('کاربر به لیست افرادی که در باشگاه حضور دارن اضافه شد.', 'success')
   } catch (ex: any) {
-    console.log('Error💥:', ex)
-
     if (ex?.message.includes('You have already checked in since yesterday')) {
-      showToast('کاربر دارای اشتراک یک روز درمیان است و دیروز یک بار ورود کرده است', 'error', 4000)
+      showToast('کاربر دارای اشتراک یک روز درمیان است و دیروز یک بار ورود کرده است', 'error')
     } else {
-      showToast('کاربر امروز یک بار به باشگاه وارد شده است.', 'error', 4000)
+      showToast('کاربر امروز یک بار به باشگاه وارد شده است.', 'error')
     }
   }
 }
@@ -131,7 +129,7 @@ const goTo = (page: number) => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-8 md:min-h-[120vh]">
+  <div class="flex flex-col gap-4 md:min-h-[120vh]">
     <div class="flex flex-col gap-1 items-center py-4 bg-primary">
       <CalendarCheck class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کاربرانی که اشتراک دارند</h1>
@@ -170,15 +168,16 @@ const goTo = (page: number) => {
               <th
                 @click="isShowingCard = !isShowingCard"
                 v-if="!isShowingCard"
-                class="indicator cursor-pointer"
+                class="indicator cursor-pointer underline underline-offset-4 decoration-accent"
               >
                 موبایل
-                <span class="indicator-item indicator-center badge badge-xs badge-warning"></span>
               </th>
-              <th @click="isShowingCard = !isShowingCard" class="indicator cursor-pointer" v-else>
-                کارت<span
-                  class="indicator-item indicator-center badge badge-xs badge-warning"
-                ></span>
+              <th
+                @click="isShowingCard = !isShowingCard"
+                class="indicator cursor-pointer underline underline-offset-4 decoration-accent"
+                v-else
+              >
+                کارت
               </th>
               <th>اشتراک</th>
               <th>شروع</th>
@@ -206,8 +205,7 @@ const goTo = (page: number) => {
                 </div>
               </td>
               <td v-if="!isShowingCard">{{ subscription?.userId?.phone }}</td>
-              <td v-else>{{ subscription?.userId?.cardId }}</td>
-              <!-- <td>{{ subscription?.userId?.cardId || '-' }}</td> -->
+              <td v-else>{{ subscription?.userId?.cardId || '-' }}</td>
               <td>{{ subscription?.subscriptionPlanId?.name }}</td>
               <td>{{ toPersianDate(subscription?.createdAt) }}</td>
               <td>{{ toPersianDate(subscription?.endAt) }}</td>
@@ -254,15 +252,6 @@ const goTo = (page: number) => {
               «
             </button>
 
-            <!-- <button
-                v-for="page in totalPages"
-                :key="page"
-                class="join-item btn btn-sm"
-                :class="{ 'btn-active btn-neutral': currentPage === page }"
-                @click="goTo(page)"
-              >
-                {{ page }}
-              </button> -->
             <button class="join-item btn btn-sm">
               {{ currentPage }}
             </button>

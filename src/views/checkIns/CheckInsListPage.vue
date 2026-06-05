@@ -8,6 +8,8 @@ import { useToast } from '@/hooks/useToast'
 import { api } from '@/lib/axios'
 import { toPersianDate } from '@/lib/utils/persianDate'
 
+const isShowingCard = ref(false)
+
 const currentPage = ref(1)
 const totalPages = ref(1)
 
@@ -38,7 +40,7 @@ const getCheckIns = async ({ search: searchTerm }: { search: string }) => {
         limit: 5,
       },
     })
-    totalCheckIn.value = data.data.totalCheckIn
+    totalCheckIn.value = data?.meta?.total
     checkIns.value = data.data.checkIns
     totalPages.value = data.meta.totalPages
   } catch {
@@ -125,8 +127,20 @@ function goTo(page: number) {
           <thead>
             <tr class="text-right">
               <th>نام و نام‌خانوادگی</th>
-              <th>موبایل</th>
-              <th>شماره کارت</th>
+              <th
+                @click="isShowingCard = !isShowingCard"
+                v-if="!isShowingCard"
+                class="indicator cursor-pointer underline underline-offset-4 decoration-accent"
+              >
+                موبایل
+              </th>
+              <th
+                @click="isShowingCard = !isShowingCard"
+                class="indicator cursor-pointer underline underline-offset-4 decoration-accent"
+                v-else
+              >
+                کارت
+              </th>
               <th>ورود</th>
               <th>عملیات</th>
             </tr>
@@ -150,8 +164,8 @@ function goTo(page: number) {
                   <div class="text-sm">{{ checkIn?.userId.lastName }}</div>
                 </div>
               </td>
-              <td>{{ checkIn?.userId?.phone || 'حدف شده' }}</td>
-              <td>{{ checkIn?.userId?.cardId || '-' }}</td>
+              <td v-if="!isShowingCard">{{ checkIn?.userId?.phone }}</td>
+              <td v-else>{{ checkIn?.userId?.cardId || '-' }}</td>
               <td>{{ toPersianDate(checkIn.createdAt, { includeTime: true }).split(',')[1] }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">

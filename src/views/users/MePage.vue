@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import {
   User,
@@ -21,15 +21,15 @@ import BaseModal from '@/components/UI/BaseModal.vue'
 import ChangePassModal from '@/components/auth/ChangePassModal.vue'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import InstallButton from '@/components/UI/InstallButton.vue'
+import { storage } from '@/lib/utils/storage'
 
 const router = useRouter()
 const userStore = useUserStore()
 const { showToast } = useToast()
 
 const logout = () => {
-  const tenantId = userStore.user.tenantId
   userStore.logout()
-  router.replace(`/auth/login?id=${tenantId}`)
+  router.replace(`/auth/login?id=${storage.getTenantId() ?? ''}`)
 }
 
 const tenant = ref<any>(null)
@@ -76,7 +76,6 @@ const getCheckIn = async () => {
     })
     checkIn.value = res.data.data.checkIn
   } catch (ex: any) {
-    console.error('Error💥:', ex)
     if (ex?.message === 'Request failed with status code 401') {
       logout()
     }
@@ -107,13 +106,12 @@ const checkInMe = async () => {
     if (res.data.status !== 'success') throw new Error(res.data.message)
     showToast('شما وارد باشگاه شدید. خوش امدید👋', 'success')
   } catch (ex: any) {
-    console.log('Error💥:', ex)
     if (ex?.message === 'Request failed with status code 409') {
-      showToast('شما دارای اشتراک یک روز درمیان هستید و دیروز یک بار ورود کرده اید', 'error', 4000)
+      showToast('شما دارای اشتراک یک روز درمیان هستید و دیروز یک بار ورود کرده اید', 'error')
     } else if (ex?.message === 'Request failed with status code 400') {
-      showToast('شما امروز یک بار وارد شده اید.', 'error', 4000)
+      showToast('شما امروز یک بار وارد شده اید.', 'error')
     } else {
-      showToast('شما دارای اشتراک نیستید.', 'error', 4000)
+      showToast('شما دارای اشتراک نیستید.', 'error')
     }
   } finally {
     await getCheckIn()
@@ -138,7 +136,7 @@ const deleteCheckIn = async () => {
     showToast('شما باموفقیت از باشگاه خارج شدید.', 'success')
   } catch (ex: any) {
     console.log('Error💥:', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
   } finally {
     await getCheckIn()
   }

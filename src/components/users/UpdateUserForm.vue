@@ -70,7 +70,10 @@
         </div>
 
         <!-- Submit -->
-        <button class="mt-4 w-full btn btn-primary">ایجاد</button>
+        <button class="mt-4 w-full btn btn-primary" :disabled="isPending">
+          <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
+          {{ isPending ? 'در حال ویرایش...' : 'ویرایش' }}
+        </button>
       </form>
     </div>
   </div>
@@ -103,8 +106,10 @@ const resetForm = () => {
   const fields = [firstName, lastName, gender, phone, cardId]
   fields.forEach((f) => (f.value = ''))
 }
+const isPending = ref(false)
 
 const updateUser = async () => {
+  isPending.value = true
   try {
     await api.post('/users/' + props.user._id, {
       firstName: firstName.value,
@@ -117,9 +122,10 @@ const updateUser = async () => {
     showToast('کاربر با موفقیت ویرایش شد', 'success')
     resetForm()
     emit('after')
-  } catch (ex) {
-    console.log('Error:💥💥💥', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error', 4000)
+  } catch {
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+  } finally {
+    isPending.value = false
   }
 }
 </script>

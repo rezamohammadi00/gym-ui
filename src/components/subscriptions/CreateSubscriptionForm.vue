@@ -20,7 +20,11 @@
         </div>
 
         <!-- Submit -->
-        <button class="mt-4 w-full btn btn-primary">ایجاد</button>
+        <!-- Submit -->
+        <button class="mt-4 w-full btn btn-primary" :disabled="isPending">
+          <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
+          {{ isPending ? 'در حال ایجاد...' : 'ایجاد' }}
+        </button>
       </form>
     </div>
   </div>
@@ -36,6 +40,7 @@ const props = defineProps(['userId'])
 const { showToast } = useToast()
 
 const subscriptionPlanId = ref('')
+const isPending = ref(false)
 
 const resetForm = () => {
   const fields = [subscriptionPlanId]
@@ -43,6 +48,7 @@ const resetForm = () => {
 }
 
 const createSubscription = async () => {
+  isPending.value = true
   try {
     const res = await fetch((import.meta as any).env.VITE_API_URL + '/subscriptions', {
       method: 'POST',
@@ -62,16 +68,15 @@ const createSubscription = async () => {
     showToast('برای کاربر اشتراک ثبت شد.', 'success')
     resetForm()
     emit('afterCreate')
-  } catch (ex) {
-    console.log('Error💥:', ex)
-    showToast('کاربر دارای اشتراک است.', 'error', 4000)
+  } catch {
+    showToast('کاربر دارای اشتراک است.', 'error')
+  } finally {
+    isPending.value = false
   }
 }
 
 const subscriptionPlans = ref<any[]>([])
 const getSubscriptionPlans = async () => {
-  // isError.value = false
-  // isPending.value = true
   try {
     const res = await fetch((import.meta as any).env.VITE_API_URL + '/subscriptionPlans', {
       method: 'GET',
@@ -82,12 +87,7 @@ const getSubscriptionPlans = async () => {
     })
     const json = await res.json()
     subscriptionPlans.value = json.data.subscriptionPlans
-  } catch (ex) {
-    // isError.value = true
-    console.log('Error💥:', ex)
-  } finally {
-    // isPending.value = false
-  }
+  } catch {}
 }
 
 onMounted(() => {

@@ -69,7 +69,7 @@ const handleSubmit = async () => {
 
   try {
     status.value = 'loading'
-    message.value = 'در حال بررسی حضور...'
+    message.value = 'در حال بررسی ...'
 
     await api.post('/checkIns/scan', {
       cardId,
