@@ -7,8 +7,8 @@ import VuePersianDatetimePicker from 'vue3-persian-datetime-picker'
 import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
-import router from './router'
 
+import router from './router'
 
 // This will automatically update the service worker when a new version is available
 registerSW({ immediate: true })
