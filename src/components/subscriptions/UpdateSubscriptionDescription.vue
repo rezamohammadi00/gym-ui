@@ -7,6 +7,9 @@
             <span class="label-text">توضیحات</span>
           </label>
           <textarea v-model="description" class="w-full input input-bordered min-h-20" />
+          <div class="label w-full text-wrap opacity-80 text-xs mt-px">
+            ⚠️اگر برای اشتراک توضیحات بنویسید در جدول اشتراک‌ها و حاضرین ان ردیف رنگی میشود.
+          </div>
         </div>
 
         <!-- Submit -->
@@ -15,7 +18,7 @@
           :disabled="isPending || description === descriptionInit || role === 'assistant'"
         >
           <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
-          {{ isPending ? 'در حال ویراش...' : 'ویراش' }}
+          {{ isPending ? 'در حال ویرایش...' : 'ویرایش' }}
         </button>
       </form>
     </div>
