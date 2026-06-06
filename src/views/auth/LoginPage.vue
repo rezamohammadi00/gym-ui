@@ -60,6 +60,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import z from 'zod'
 import { Eye, EyeOff } from 'lucide-vue-next'
 
 import { useUserStore } from '@/stores/user'
@@ -82,6 +83,16 @@ storage.setTenantId((route?.query?.id ?? '') as string)
 
 const isPending = ref(false)
 const login = async () => {
+  const result = z
+    .string()
+    .min(1)
+    .regex(/^09\d{9}$/)
+    .safeParse(phone.value)
+  if (!result.success) {
+    showToast('لطفا شماره موبایل را در فرمتی مانند 09161234567 و تعداد عدد درست وارد کنید', 'error')
+    return null
+  }
+
   isPending.value = true
   try {
     const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/login', {

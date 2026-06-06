@@ -127,6 +127,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { z } from 'zod'
 
 import { useToast } from '@/hooks/useToast'
 import { Eye, EyeOff } from 'lucide-vue-next'
@@ -157,11 +158,22 @@ const { showToast } = useToast()
 const isPending = ref(false)
 
 const createUser = async () => {
-  isPending.value = true
   if (password.value !== confirmPassword.value) {
     showToast('رمزعبور با تکرار ان تطابق ندارد.', 'error')
     return null
   }
+
+  const result = z
+    .string()
+    .min(1)
+    .regex(/^09\d{9}$/)
+    .safeParse(phone.value)
+  if (!result.success) {
+    showToast('لطفا شماره موبایل را در فرمتی مانند 09161234567 و تعداد عدد درست وارد کنید', 'error')
+    return null
+  }
+
+  isPending.value = true
   try {
     await api.post('/auth/signup', {
       firstName: firstName.value,
@@ -175,8 +187,14 @@ const createUser = async () => {
     showToast('کاربر با موفقیت ایجاد شد', 'success')
     resetForm()
     emit('afterCreateUser')
-  } catch {
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+  } catch (ex: any) {
+    if (ex?.message?.includes('Request failed with status code 400')) {
+      showToast('کاربری باشماره کارت وارد شده قبلا در سیستم ثبت شده است', 'error')
+    } else if (ex?.message?.includes('Request failed with status code 40')) {
+      showToast('کاربری باشماره موبایل وارد شده قبلا در سیستم ثبت شده است', 'error')
+    } else {
+      showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+    }
   } finally {
     isPending.value = false
   }

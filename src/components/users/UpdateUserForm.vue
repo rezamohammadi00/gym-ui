@@ -81,6 +81,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import z from 'zod'
 
 import { useToast } from '@/hooks/useToast'
 import type { IUser } from '@/types/user'
@@ -109,6 +110,16 @@ const resetForm = () => {
 const isPending = ref(false)
 
 const updateUser = async () => {
+  const result = z
+    .string()
+    .min(1)
+    .regex(/^09\d{9}$/)
+    .safeParse(phone.value)
+  if (!result.success) {
+    showToast('لطفا شماره موبایل را در فرمتی مانند 09161234567 و تعداد عدد درست وارد کنید', 'error')
+    return null
+  }
+
   isPending.value = true
   try {
     await api.post('/users/' + props.user._id, {
@@ -122,8 +133,12 @@ const updateUser = async () => {
     showToast('کاربر با موفقیت ویرایش شد', 'success')
     resetForm()
     emit('after')
-  } catch {
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+  } catch (ex: any) {
+    if (ex?.message?.includes('Request failed with status code 400')) {
+      showToast('کاربری باشماره موبایل یا شماره کارت وارد شده قبلا در سیستم ثبت شده است', 'error')
+    } else {
+      showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+    }
   } finally {
     isPending.value = false
   }

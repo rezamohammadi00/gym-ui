@@ -4,7 +4,7 @@
       <form @submit.prevent="update" class="space-y-6">
         <div class="form-control">
           <label class="label">
-            <span class="label-text">توضیحات</span>
+            <span class="label-text">توضیحات<sup class="text-[10px]"> (اختیاری)</sup></span>
           </label>
           <textarea v-model="description" class="w-full input input-bordered min-h-20" />
           <div class="label w-full text-wrap opacity-80 text-xs mt-px">
