@@ -5,6 +5,7 @@ import {
   MoreVertical,
   LucideSquareArrowRightExit,
   LucideDelete,
+  ClipboardType,
 } from 'lucide-vue-next'
 import axios from 'axios'
 import { useRouter } from 'vue-router'
@@ -14,6 +15,9 @@ import { useToast } from '@/hooks/useToast'
 import FilterBox from '@/components/UI/FilterBox.vue'
 import DropdownItem from '@/components/UI/DropdownItem.vue'
 import { useUserStore } from '@/stores/user'
+import SlideTransition from '@/components/UI/SlideTransition.vue'
+import BaseModal from '@/components/UI/BaseModal.vue'
+import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
 
 const isShowingCard = ref(false)
 
@@ -126,6 +130,27 @@ const goTo = (page: number) => {
   currentPage.value = page
   getSubscriptions({ search: search.value })
 }
+
+const selectedSubscription = ref<any | null>(null)
+const modalsState = ref({
+  description: false,
+})
+const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: string }) => {
+  if (selected) {
+    selectedSubscription.value = selected
+  } else {
+    selectedSubscription.value = null
+  }
+
+  if (modalName === 'description') {
+    modalsState.value.description = !modalsState.value.description
+  } else {
+  }
+}
+const after = (modalName: string) => {
+  handleModalToggle({ modalName: modalName, selected: selectedSubscription.value! })
+  getSubscriptions({ search: search.value })
+}
 </script>
 
 <template>
@@ -187,7 +212,12 @@ const goTo = (page: number) => {
           </thead>
 
           <tbody>
-            <tr v-for="subscription in subscriptions" :key="subscription._id" class="text-right">
+            <tr
+              v-for="subscription in subscriptions"
+              :key="subscription._id"
+              class="text-right"
+              :class="subscription?.description ? 'bg-warning/10' : ''"
+            >
               <td>
                 <div>
                   <div
@@ -227,6 +257,14 @@ const goTo = (page: number) => {
                         createCheckIn({
                           userId: subscription.userId._id,
                         })
+                      "
+                    />
+                    <DropdownItem
+                      :icon="ClipboardType"
+                      label="توضیحات اشتراک"
+                      color="warning"
+                      @click="
+                        handleModalToggle({ selected: subscription, modalName: 'description' })
                       "
                     />
                     <DropdownItem
@@ -270,5 +308,18 @@ const goTo = (page: number) => {
         </div>
       </div>
     </template>
+    <!-- modals -->
+    <SlideTransition>
+      <BaseModal v-model="modalsState.description" v-if="modalsState.description">
+        <div class="flex justify-center mb-8">
+          <h1 class="text-lg font-bold">توضیحات اشتراک</h1>
+        </div>
+        <UpdateSubscriptionDescription
+          :descriptionInit="selectedSubscription?.description"
+          @afterCreate="after('description')"
+          :id="selectedSubscription?._id"
+        />
+      </BaseModal>
+    </SlideTransition>
   </div>
 </template>

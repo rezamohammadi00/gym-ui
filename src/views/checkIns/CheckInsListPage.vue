@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Dumbbell, MoreVertical, LucideDelete } from 'lucide-vue-next'
+import { Dumbbell, MoreVertical, LucideDelete, ClipboardType } from 'lucide-vue-next'
 
 import FilterBox from '@/components/UI/FilterBox.vue'
 import DropdownItem from '@/components/UI/DropdownItem.vue'
 import { useToast } from '@/hooks/useToast'
 import { api } from '@/lib/axios'
 import { toPersianDate } from '@/lib/utils/persianDate'
+import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
+import SlideTransition from '@/components/UI/SlideTransition.vue'
+import BaseModal from '@/components/UI/BaseModal.vue'
 
 const isShowingCard = ref(false)
 
@@ -90,7 +93,29 @@ function goTo(page: number) {
   currentPage.value = page
   getCheckIns({ search: search.value })
 }
+
+const selectedCheckIn = ref<any>(null)
+const modalsState = ref({
+  description: false,
+})
+const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: string }) => {
+  if (selected) {
+    selectedCheckIn.value = selected
+  } else {
+    selectedCheckIn.value = null
+  }
+
+  if (modalName === 'description') {
+    modalsState.value.description = !modalsState.value.description
+  } else {
+  }
+}
+const after = (modalName: string) => {
+  handleModalToggle({ modalName: modalName, selected: selectedCheckIn.value! })
+  getCheckIns({ search: search.value })
+}
 </script>
+s any
 
 <template>
   <div class="flex flex-col gap-4 md:min-h-[120vh]">
@@ -151,7 +176,12 @@ function goTo(page: number) {
           </thead>
 
           <tbody>
-            <tr v-for="checkIn in checkIns" :key="checkIn._id" class="text-right">
+            <tr
+              v-for="checkIn in checkIns"
+              :key="checkIn._id"
+              class="text-right"
+              :class="checkIn?.subscriptionId?.description ? 'bg-warning/10' : ''"
+            >
               <td>
                 <div>
                   <div
@@ -188,6 +218,12 @@ function goTo(page: number) {
                       color="error"
                       @click="deleteCheckIn(checkIn._id)"
                     />
+                    <DropdownItem
+                      :icon="ClipboardType"
+                      label="توضیحات اشتراک"
+                      color="warning"
+                      @click="handleModalToggle({ selected: checkIn, modalName: 'description' })"
+                    />
                   </ul>
                 </div>
               </td>
@@ -220,5 +256,18 @@ function goTo(page: number) {
         </div>
       </div>
     </template>
+    <!-- modals -->
+    <SlideTransition>
+      <BaseModal v-model="modalsState.description" v-if="modalsState.description">
+        <div class="flex justify-center mb-8">
+          <h1 class="text-lg font-bold">توضیحات اشتراک</h1>
+        </div>
+        <UpdateSubscriptionDescription
+          :descriptionInit="selectedCheckIn?.subscriptionId?.description"
+          @afterCreate="after('description')"
+          :id="selectedCheckIn?.subscriptionId?._id"
+        />
+      </BaseModal>
+    </SlideTransition>
   </div>
 </template>

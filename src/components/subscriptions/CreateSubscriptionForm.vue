@@ -1,7 +1,7 @@
 <template>
   <div class="card">
     <div class="w-96 card-body">
-      <form @submit.prevent="createSubscription" class="space-y-4">
+      <form @submit.prevent="createSubscription" class="space-y-6">
         <!-- Gender -->
         <div class="form-control">
           <label class="label">
@@ -18,8 +18,16 @@
             </option>
           </select>
         </div>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">توضیحات<sup class="text-[10px]"> (اختیاری)</sup></span>
+          </label>
+          <textarea v-model="description" class="w-full input input-bordered min-h-20" />
+          <div class="label w-full text-wrap opacity-80 text-xs mt-px">
+            ⚠️اگر برای اشتراک توضیحات بنویسید در جدول اشتراک‌ها و حاضرین ان ردیف رنگی میشود.
+          </div>
+        </div>
 
-        <!-- Submit -->
         <!-- Submit -->
         <button class="mt-4 w-full btn btn-primary" :disabled="isPending">
           <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
@@ -40,10 +48,11 @@ const props = defineProps(['userId'])
 const { showToast } = useToast()
 
 const subscriptionPlanId = ref('')
+const description = ref('')
 const isPending = ref(false)
 
 const resetForm = () => {
-  const fields = [subscriptionPlanId]
+  const fields = [subscriptionPlanId, description]
   fields.forEach((f) => (f.value = ''))
 }
 
@@ -59,6 +68,7 @@ const createSubscription = async () => {
       body: JSON.stringify({
         userId: props.userId,
         subscriptionPlanId: subscriptionPlanId.value,
+        description: description.value,
       }),
     })
     const json = await res.json()
