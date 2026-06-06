@@ -22,7 +22,7 @@
           <label class="label">
             <span class="label-text">توضیحات<sup class="text-[10px]"> (اختیاری)</sup></span>
           </label>
-          <textarea v-model="description" class="w-full input input-bordered min-h-20" />
+          <textarea v-model="description" class="w-full textarea textarea-bordered min-h-20" />
           <div class="label w-full text-wrap opacity-80 text-xs mt-px">
             ⚠️اگر برای اشتراک توضیحات بنویسید در جدول اشتراک‌ها و حاضرین ان ردیف رنگی میشود.
           </div>
