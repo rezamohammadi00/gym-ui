@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { RotateCcw } from 'lucide-vue-next'
 
-defineEmits(['retry'])
+const emit = defineEmits<{
+  retry: [value: void]
+}>()
+const handleClick = () => {
+  emit('retry')
+}
 </script>
 
 <template>
@@ -12,7 +17,7 @@ defineEmits(['retry'])
         <p class="text-xs text-gray-400">لطفاً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.</p>
       </div>
       <div class="card-actions">
-        <button class="gap-2 btn btn-warning btn-outline btn-sm" @click="$emit('retry')">
+        <button class="gap-2 btn btn-warning btn-outline btn-sm" @click="handleClick">
           <RotateCcw class="w-4 h-4" />
           تلاش دوباره
         </button>

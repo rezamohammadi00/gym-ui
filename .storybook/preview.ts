@@ -1,5 +1,8 @@
 import type { Preview } from '@storybook/vue3-vite'
 
+// Import Tailwind CSS to enable utility classes in all Storybook stories
+import "../src/assets/main.css"
+
 const preview: Preview = {
   parameters: {
     controls: {
