@@ -7,7 +7,6 @@ import {
   LucideDelete,
   ClipboardType,
 } from 'lucide-vue-next'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
 
 import { toPersianDate } from '@/lib/utils/persianDate'
@@ -18,6 +17,9 @@ import { useUserStore } from '@/stores/user'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
+import DeleteSubModal from '@/components/subscriptions/DeleteSubModal.vue'
+import type { ISubscription } from '@/types/subscription'
+import { api } from '@/lib/axios'
 
 const isShowingCard = ref(false)
 
@@ -35,7 +37,7 @@ const isError = ref(false)
 const isPending = ref(false)
 
 const totalSubscription = ref('')
-const subscriptions = ref<any[]>([])
+const subscriptions = ref<ISubscription[]>([])
 const search = ref('')
 const getSubscriptions = async ({ search: searchTerm }: { search: string }) => {
   isError.value = false
@@ -46,7 +48,7 @@ const getSubscriptions = async ({ search: searchTerm }: { search: string }) => {
     search.value = searchTerm
   }
   try {
-    const { data } = await axios.get(`${(import.meta as any).env.VITE_API_URL}/subscriptions`, {
+    const { data } = await api.get(`/subscriptions`, {
       params: {
         ...(search.value && { search: search.value }),
         page: currentPage.value,
@@ -73,50 +75,14 @@ const retry = () => {
   getSubscriptions({ search: search.value })
 }
 
-const deleteSubscription = async (id: string) => {
-  const isConfirmed = confirm('آیا از لغو اشتراک کاربر مطمئن هستید؟')
-  if (!isConfirmed) return
-
-  try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/subscriptions/' + id, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    })
-
-    if (res.status !== 204) throw new Error('عملیات با شکست مواجه شد.')
-
-    showToast('اشتراک کاربر باموفقیت لغو شد.', 'success')
-  } catch (ex) {
-    console.log('Error💥:', ex)
-    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
-  } finally {
-    getSubscriptions({ search: search.value })
-  }
-}
-
 const createCheckIn = async ({ userId }: { userId: string }) => {
   const isConfirmed = confirm('آیا مطمئنید کاریر وارده باشگاه شده است؟')
   if (!isConfirmed) return
 
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/checkIns', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-      body: JSON.stringify({
-        userId,
-      }),
-    })
-    const json = await res.json()
-
-    if (json.status !== 'success') throw new Error(json.message)
-
+    await api.post('/checkIns', { userId })
     showToast('کاربر به لیست افرادی که در باشگاه حضور دارن اضافه شد.', 'success')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (ex: any) {
     if (ex?.message.includes('You have already checked in since yesterday')) {
       showToast('کاربر دارای اشتراک یک روز درمیان است و دیروز یک بار ورود کرده است', 'error')
@@ -131,11 +97,18 @@ const goTo = (page: number) => {
   getSubscriptions({ search: search.value })
 }
 
-const selectedSubscription = ref<any | null>(null)
+const selectedSubscription = ref<ISubscription | null>(null)
 const modalsState = ref({
   description: false,
+  deleteSub: false,
 })
-const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: string }) => {
+const handleModalToggle = ({
+  selected,
+  modalName,
+}: {
+  selected: ISubscription
+  modalName: string
+}) => {
   if (selected) {
     selectedSubscription.value = selected
   } else {
@@ -144,6 +117,8 @@ const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: 
 
   if (modalName === 'description') {
     modalsState.value.description = !modalsState.value.description
+  } else if (modalName === 'deleteSub') {
+    modalsState.value.deleteSub = !modalsState.value.deleteSub
   } else {
   }
 }
@@ -255,7 +230,7 @@ const after = (modalName: string) => {
                       color="primary"
                       @click="
                         createCheckIn({
-                          userId: subscription.userId._id,
+                          userId: subscription.userId._id!,
                         })
                       "
                     />
@@ -272,7 +247,7 @@ const after = (modalName: string) => {
                       :icon="LucideDelete"
                       label="لغو اشتراک کاربر"
                       color="error"
-                      @click="deleteSubscription(subscription._id)"
+                      @click="handleModalToggle({ selected: subscription, modalName: 'deleteSub' })"
                     />
                   </ul>
                 </div>
@@ -315,10 +290,19 @@ const after = (modalName: string) => {
           <h1 class="text-lg font-bold">توضیحات اشتراک</h1>
         </div>
         <UpdateSubscriptionDescription
-          :descriptionInit="selectedSubscription?.description"
+          :descriptionInit="selectedSubscription?.description ?? ''"
           @afterCreate="after('description')"
-          :id="selectedSubscription?._id"
+          :id="selectedSubscription?._id!"
         />
+      </BaseModal>
+    </SlideTransition>
+
+    <SlideTransition>
+      <BaseModal v-model="modalsState.deleteSub" v-if="modalsState.deleteSub">
+        <div class="flex justify-center mb-8">
+          <h1 class="text-lg font-bold">لغو اشتراک</h1>
+        </div>
+        <DeleteSubModal @afterDelete="after('deleteSub')" :id="selectedSubscription?._id!" />
       </BaseModal>
     </SlideTransition>
   </div>
