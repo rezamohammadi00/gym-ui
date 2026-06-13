@@ -10,6 +10,7 @@ import { toPersianDate } from '@/lib/utils/persianDate'
 import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
+import type { ICheckOut } from '@/types/checkOut'
 
 const isShowingCard = ref(false)
 
@@ -25,7 +26,7 @@ const isError = ref(false)
 const isPending = ref(false)
 const totalCheckIn = ref('')
 const totalCheckOut = ref('')
-const checkIns = ref<any[]>([])
+const checkIns = ref<ICheckOut[]>([])
 
 const search = ref('')
 const getCheckIns = async ({ search: searchTerm }: { search: string }) => {
@@ -70,19 +71,9 @@ const deleteCheckIn = async (id: string) => {
   if (!isConfirmed) return
 
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/checkIns/' + id, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    })
-
-    if (res.status !== 204) throw new Error('عملیات با شکست مواجه شد.')
-
+    await api.delete(`/checkIns/${id}`)
     showToast('کاربر از لیست افرادی که در باشگاه حضور دارن خارج شد.', 'success')
-  } catch (ex) {
-    console.log('Error💥:', ex)
+  } catch {
     showToast('خطا در اجرا عملیات.', 'error')
   } finally {
     getCheckIns({ search: search.value })
@@ -94,11 +85,17 @@ function goTo(page: number) {
   getCheckIns({ search: search.value })
 }
 
-const selectedCheckIn = ref<any>(null)
+const selectedCheckIn = ref<ICheckOut | null>(null)
 const modalsState = ref({
   description: false,
 })
-const handleModalToggle = ({ selected, modalName }: { selected: any; modalName: string }) => {
+const handleModalToggle = ({
+  selected,
+  modalName,
+}: {
+  selected: ICheckOut | null
+  modalName: string
+}) => {
   if (selected) {
     selectedCheckIn.value = selected
   } else {
@@ -123,7 +120,9 @@ s any
       <Dumbbell class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کاربرانی که در باشگاه حضور دارند</h1>
       <p class="text-xs text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
-      <p class="text-xs text-gray-300">تعداد افراد خارج شده: {{ totalCheckOut || 0 }}</p>
+      <router-link to="/checkOuts" class="text-xs text-gray-300 underline underline-offset-4">
+        <p class="text-xs text-gray-300">تعداد افراد خارج شده: {{ totalCheckOut || 0 }}</p>
+      </router-link>
     </div>
     <div class="px-4">
       <FilterBox @filter="getCheckIns" />
@@ -263,9 +262,9 @@ s any
           <h1 class="text-lg font-bold">توضیحات اشتراک</h1>
         </div>
         <UpdateSubscriptionDescription
-          :descriptionInit="selectedCheckIn?.subscriptionId?.description"
+          :descriptionInit="selectedCheckIn?.subscriptionId?.description ?? ''"
           @afterCreate="after('description')"
-          :id="selectedCheckIn?.subscriptionId?._id"
+          :id="selectedCheckIn?.subscriptionId?._id!"
         />
       </BaseModal>
     </SlideTransition>

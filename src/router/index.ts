@@ -12,9 +12,10 @@ const LoginPage = () => import('@/views/auth/LoginPage.vue')
 const CheckInsListPage = () => import('@/views/checkIns/CheckInsListPage.vue')
 const ListSubscriptions = () => import('@/views/subscriptions/ListSubscriptions.vue')
 const AttendancePage = () => import('@/views/attendance/AttendancePage.vue')
+const CheckOutsListPage = () => import('@/views/checkIns/CheckOutsListPage.vue')
 
 // Configuration
-NProgress.configure({ showSpinner: false, speed: 300 });
+NProgress.configure({ showSpinner: false, speed: 300 })
 
 const routes = [
   // {
@@ -72,13 +73,18 @@ const routes = [
     component: ListSubscriptions,
     meta: { requiresAuth: true },
   },
+  {
+    path: '/checkOuts',
+    name: 'CheckOuts',
+    component: CheckOutsListPage,
+    meta: { requiresAuth: true },
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: routes
+  routes: routes,
 })
-
 
 router.beforeEach((to, from, next) => {
   // Start Progress Bar
@@ -104,11 +110,9 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-
 //STOP the bar when navigation finishes
 router.afterEach(() => {
   NProgress.done()
 })
-
 
 export default router

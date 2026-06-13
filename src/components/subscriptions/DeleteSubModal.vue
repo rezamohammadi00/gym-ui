@@ -2,7 +2,7 @@
   <div class="card">
     <div class="w-96 card-body flex flex-col gap-2">
       <span class="label-text"
-        >ایا میخواهید بعد از لغو اشتراک، در بخش امار وارقام این اشتراک باقی بماند؟</span
+        >ایا میخواهید بعد از لغو اشتراک، در بخش امار و ارقام این اشتراک باقی بماند؟</span
       >
       <div class="flex gap-2 flex-1">
         <button
