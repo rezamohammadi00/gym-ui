@@ -1,21 +1,14 @@
-import type { StorybookConfig } from '@storybook/vue3-vite';
+import type { StorybookConfig } from '@storybook/vue3-vite'
 
 const config: StorybookConfig = {
-  "stories": [
-    "../src/**/*.mdx",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: [
+    '@chromatic-com/storybook',
+    '@storybook/addon-vitest',
+    '@storybook/addon-a11y',
+    '@storybook/addon-docs',
+    '@storybook/addon-onboarding',
   ],
-  "addons": [
-    "@chromatic-com/storybook",
-    "@storybook/addon-vitest",
-    "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/addon-onboarding"
-  ],
-  // Default (simple string syntax):
-  // framework: "@storybook/vue3-vite"
-
-  // Enhanced (object syntax) - enables Vue Component Meta for better prop documentation:
   framework: {
     name: '@storybook/vue3-vite',
     options: {
@@ -25,5 +18,5 @@ const config: StorybookConfig = {
       },
     },
   },
-};
-export default config;
+}
+export default config
