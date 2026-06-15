@@ -8,6 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import path from 'node:path'
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
+import { browserslistToTargets } from 'lightningcss'
+import browserslist from 'browserslist'
 
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
@@ -110,5 +112,14 @@ export default defineConfig({
         },
       },
     ],
+  },
+  css: {
+    transformer: 'lightningcss', // converts oklch → rgb during dev and build
+    lightningcss: {
+      targets: browserslistToTargets(browserslist('>= 0.25%')), // target browsers with >= 0.25% global usage (resolves to Chrome 103+)
+    },
+  },
+  build: {
+    cssMinify: 'lightningcss', // use lightningcss instead of esbuild for CSS minification
   },
 })
