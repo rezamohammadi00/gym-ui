@@ -23,6 +23,7 @@ import SlideTransition from '@/components/UI/SlideTransition.vue'
 import FilterBox from '@/components/UI/FilterBox.vue'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/lib/axios'
+import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 
 const userStore = useUserStore()
 const { showToast } = useToast()
@@ -152,10 +153,11 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
 
 <template>
   <div class="flex flex-col gap-4 md:min-h-[120vh] md:gap-8">
-    <div class="flex flex-col gap-1 items-center py-4 bg-primary">
+    <div class="flex flex-col gap-1 items-center py-4 bg-primary relative">
       <Users class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کل کاربران</h1>
       <p class="text-sm text-gray-300">تعداد کاربران: {{ totalUser || 0 }}</p>
+      <AttendanceBox />
     </div>
     <div class="px-4">
       <FilterBox @filter="getUsers" />

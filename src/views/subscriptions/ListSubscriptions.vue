@@ -20,6 +20,7 @@ import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubs
 import DeleteSubModal from '@/components/subscriptions/DeleteSubModal.vue'
 import type { ISubscription } from '@/types/subscription'
 import { api } from '@/lib/axios'
+import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 
 const isShowingCard = ref(false)
 
@@ -130,10 +131,11 @@ const after = (modalName: string) => {
 
 <template>
   <div class="flex flex-col gap-4 md:min-h-[120vh]">
-    <div class="flex flex-col gap-1 items-center py-4 bg-primary">
+    <div class="flex flex-col gap-1 items-center py-4 bg-primary relative">
       <CalendarCheck class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کاربرانی که اشتراک دارند</h1>
       <p class="text-sm text-gray-300">تعداد مشترکین: {{ totalSubscription || 0 }}</p>
+      <AttendanceBox />
     </div>
     <div class="px-4">
       <FilterBox @filter="getSubscriptions" />
