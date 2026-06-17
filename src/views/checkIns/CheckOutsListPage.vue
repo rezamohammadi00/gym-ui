@@ -10,6 +10,7 @@ import type { ICheckOut } from '@/types/checkOut'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
+import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 
 const isShowingCard = ref(false)
 
@@ -98,13 +99,14 @@ const after = (modalName: string) => {
 
 <template>
   <div class="flex flex-col gap-4 md:min-h-[120vh]">
-    <div class="flex flex-col gap-1 items-center py-4 bg-primary">
+    <div class="flex flex-col gap-1 items-center py-4 bg-primary relative">
       <Dumbbell class="w-6 h-6" />
       <h1 class="font-bold text-md">لیست کاربرانی که از باشگاه خارج شده اند</h1>
       <p class="text-xs text-gray-300">تعداد افراد خارج شده: {{ totalCheckOut || 0 }}</p>
       <router-link to="/checkIns" class="text-xs text-gray-300 underline underline-offset-4">
         <p class="text-xs text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
       </router-link>
+      <AttendanceBox @after="getCheckOuts({ search })" />
     </div>
     <div class="px-4">
       <FilterBox @filter="getCheckOuts" />

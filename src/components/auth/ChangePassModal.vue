@@ -62,6 +62,7 @@ import { ref } from 'vue'
 
 import { useToast } from '@/hooks/useToast'
 import type { IUser } from '@/types/user'
+import { api } from '@/lib/axios'
 
 const props = defineProps<{ user: IUser }>()
 const emit = defineEmits<{ after: [] }>()
@@ -80,28 +81,15 @@ const { showToast } = useToast()
 const isPending = ref(false)
 
 const updatePass = async () => {
-  if (password.value !== confirmPassword.value) {
+  if (password.value.trim() !== confirmPassword.value.trim()) {
     showToast('رمزعبور با تکرار ان تطابق ندارد.', 'error')
     return null
   }
   isPending.value = true
   try {
-    const res = await fetch(
-      (import.meta as any).env.VITE_API_URL +
-        `/auth/changePass/${props.user._id ? props.user._id : 'me'}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          password: password.value,
-        }),
-      },
-    )
-
-    if (!res.ok) throw new Error('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.')
+    await api.post(`/auth/changePass/${props.user._id ? props.user._id : 'me'}`, {
+      password: password.value.trim(),
+    })
 
     showToast('رمزعبور باموفقیت تغییر کرد.', 'success')
 

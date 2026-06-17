@@ -158,7 +158,7 @@ const { showToast } = useToast()
 const isPending = ref(false)
 
 const createUser = async () => {
-  if (password.value !== confirmPassword.value) {
+  if (password.value.trim() !== confirmPassword.value.trim()) {
     showToast('رمزعبور با تکرار ان تطابق ندارد.', 'error')
     return null
   }
@@ -167,7 +167,7 @@ const createUser = async () => {
     .string()
     .min(1)
     .regex(/^09\d{9}$/)
-    .safeParse(phone.value)
+    .safeParse(phone.value.trim())
   if (!result.success) {
     showToast('لطفا شماره موبایل را در فرمتی مانند 09161234567 و تعداد عدد درست وارد کنید', 'error')
     return null
@@ -176,17 +176,18 @@ const createUser = async () => {
   isPending.value = true
   try {
     await api.post('/auth/signup', {
-      firstName: firstName.value,
-      lastName: lastName.value,
-      phone: phone.value,
-      cardId: cardId.value,
-      password: password.value,
-      gender: gender.value,
+      firstName: firstName.value.trim(),
+      lastName: lastName.value.trim(),
+      phone: phone.value.trim(),
+      cardId: cardId.value.trim(),
+      password: password.value.trim(),
+      gender: gender.value.trim(),
     })
 
     showToast('کاربر با موفقیت ایجاد شد', 'success')
     resetForm()
     emit('afterCreateUser')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (ex: any) {
     if (ex?.message?.includes('Request failed with status code 400')) {
       showToast('کاربری باشماره کارت وارد شده قبلا در سیستم ثبت شده است', 'error')

@@ -64,8 +64,9 @@ import z from 'zod'
 import { Eye, EyeOff } from 'lucide-vue-next'
 
 import { useUserStore } from '@/stores/user'
-import { useToast } from '@/hooks/useToast' // Adjust path as needed
+import { useToast } from '@/hooks/useToast'
 import { storage } from '@/lib/utils/storage'
+import { api } from '@/lib/axios'
 
 const { showToast } = useToast()
 
@@ -87,7 +88,7 @@ const login = async () => {
     .string()
     .min(1)
     .regex(/^09\d{9}$/)
-    .safeParse(phone.value)
+    .safeParse(phone.value.trim())
   if (!result.success) {
     showToast('لطفا شماره موبایل را در فرمتی مانند 09161234567 و تعداد عدد درست وارد کنید', 'error')
     return null
@@ -95,23 +96,13 @@ const login = async () => {
 
   isPending.value = true
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/auth/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        phone: phone.value,
-        password: password.value,
-        tenantId: storage.getTenantId() ?? '',
-      }),
+    const json = await api.post('/auth/login', {
+      phone: phone.value.trim(),
+      password: password.value.trim(),
+      tenantId: storage.getTenantId()?.trim() ?? '',
     })
-    const json = await res.json()
-
-    if (!json.success) throw new Error(json.message)
-
-    userStore.login(json.token)
-    userStore.setUser(json.data.user)
+    userStore.login(json.data.token)
+    userStore.setUser(json.data.data.user)
     router.replace('/')
   } catch {
     showToast('شماره موبایل یا رمز عبور وارد شده نادرست است.', 'error')
