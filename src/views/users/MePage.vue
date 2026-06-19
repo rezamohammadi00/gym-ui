@@ -257,6 +257,7 @@ const after = () => {
                     <div class="text-xs opacity-60 sm:text-sm">نوع اشتراک</div>
                     <div class="text-sm font-medium truncate sm:text-base">
                       {{ subscription?.subscriptionPlanId?.name || 'بدون اشتراک' }}
+                      {{ subscription?.isSpecial === true ? '(ویژه)' : '' }}
                     </div>
                   </div>
                 </div>

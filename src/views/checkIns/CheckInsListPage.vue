@@ -201,7 +201,10 @@ s any
               </td>
               <td v-if="!isShowingCard">{{ checkIn?.userId?.phone }}</td>
               <td v-else>{{ checkIn?.userId?.cardId || '-' }}</td>
-              <td>{{ checkIn?.subscriptionId?.subscriptionPlanId?.name }}</td>
+              <td>
+                {{ checkIn?.subscriptionId?.subscriptionPlanId?.name }}
+                {{ checkIn?.subscriptionId?.isSpecial === true ? '(ویژه)' : '' }}
+              </td>
               <td>{{ toPersianDate(checkIn.createdAt, { includeTime: true }).split(',')[1] }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">

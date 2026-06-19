@@ -11,4 +11,5 @@ export type ISubscription = {
   description: string
   createdAt: string
   updatedAt: string
+  isSpecial: boolean
 }

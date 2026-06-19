@@ -183,7 +183,10 @@ const after = (modalName: string) => {
               </td>
               <td v-if="!isShowingCard">{{ checkOut?.userId?.phone }}</td>
               <td v-else>{{ checkOut?.userId?.cardId || '-' }}</td>
-              <td>{{ checkOut?.subscriptionId?.subscriptionPlanId?.name }}</td>
+              <td>
+                {{ checkOut?.subscriptionId?.subscriptionPlanId?.name }}
+                {{ checkOut?.subscriptionId?.isSpecial === true ? '(ویژه)' : '' }}
+              </td>
               <td>{{ toPersianDate(checkOut.createdAt, { includeTime: true }).split(',')[1] }}</td>
               <td>
                 <div class="dropdown dropdown-end dropdown-sm">

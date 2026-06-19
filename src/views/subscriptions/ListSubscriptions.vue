@@ -213,7 +213,10 @@ const after = (modalName: string) => {
               </td>
               <td v-if="!isShowingCard">{{ subscription?.userId?.phone }}</td>
               <td v-else>{{ subscription?.userId?.cardId || '-' }}</td>
-              <td>{{ subscription?.subscriptionPlanId?.name }}</td>
+              <td>
+                {{ subscription?.subscriptionPlanId?.name }}
+                {{ subscription?.isSpecial === true ? '(ویژه)' : '' }}
+              </td>
               <td>{{ toPersianDate(subscription?.createdAt) }}</td>
               <td>{{ toPersianDate(subscription?.endAt) }}</td>
               <td>
