@@ -22,8 +22,10 @@
         <!-- visitCount Range Slider -->
         <div class="form-control" dir="rtl">
           <label class="label block">
-            <span class="label-text">- تعداد روز:</span>
-            <span class="text-primary mr-1">{{ visitCount }}</span>
+            <span class="label-text">- تاریخ اتمام:</span>
+            <span class="text-primary mr-1">{{
+              toPersianDate(new Date(Date.now() + (visitCount - 1) * 24 * 60 * 60 * 1000))
+            }}</span>
           </label>
           <input
             type="range"
@@ -34,9 +36,11 @@
             step="1"
           />
           <div class="flex justify-between text-xs px-1 mt-1 opacity-60">
-            <span>1 (روزانه)</span>
-            <span>15</span>
-            <span>30 (ماهانه)</span>
+            <span>{{ toPersianDate(new Date()) }} (روزانه)</span>
+            <span> {{ toPersianDate(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)) }}</span>
+            <span>
+              {{ toPersianDate(new Date(Date.now() + 29 * 24 * 60 * 60 * 1000)) }} (ماهانه)</span
+            >
           </div>
         </div>
 
@@ -78,6 +82,7 @@ import { onMounted, ref } from 'vue'
 import { useToast } from '@/hooks/useToast'
 import { api } from '@/lib/axios'
 import type { ISubscriptionPlan } from '@/types/subscriptionPlan'
+import { toPersianDate } from '@/lib/utils/persianDate'
 
 const emit = defineEmits(['afterCreate'])
 const props = defineProps(['userId'])
