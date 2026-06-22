@@ -31,7 +31,7 @@
             type="range"
             v-model.number="visitCount"
             min="1"
-            max="30"
+            max="31"
             class="range range-primary range-xs w-full"
             step="1"
           />
@@ -39,7 +39,7 @@
             <span>{{ toPersianDate(new Date()) }} (روزانه)</span>
             <span> {{ toPersianDate(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)) }}</span>
             <span>
-              {{ toPersianDate(new Date(Date.now() + 29 * 24 * 60 * 60 * 1000)) }} (ماهانه)</span
+              {{ toPersianDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)) }} (ماهانه)</span
             >
           </div>
         </div>
@@ -92,7 +92,7 @@ const { showToast } = useToast()
 const subscriptionPlanId = ref('')
 const description = ref('')
 const isSpecial = ref(false)
-const visitCount = ref(30)
+const visitCount = ref(31)
 
 const isPending = ref(false)
 
@@ -100,7 +100,7 @@ const resetForm = () => {
   subscriptionPlanId.value = ''
   description.value = ''
   isSpecial.value = false
-  visitCount.value = 30
+  visitCount.value = 31
 }
 
 const createSubscription = async () => {
