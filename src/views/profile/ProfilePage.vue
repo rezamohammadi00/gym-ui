@@ -11,6 +11,7 @@ import SlideTransition from '@/components/UI/SlideTransition.vue'
 import StatsModal from '@/components/profile/StatsModal.vue'
 import { useToast } from '@/hooks/useToast'
 import InstallButton from '@/components/UI/InstallButton.vue'
+import NotificationsButton from '@/components/UI/NotificationsButton.vue'
 import type { IUser } from '@/types/user'
 import { storage } from '@/lib/utils/storage'
 
@@ -185,6 +186,7 @@ onMounted(() => {
         </div>
       </div>
 
+      <NotificationsButton class="btn-sm md:btn-lg mt-2" />
       <!-- Logout Button -->
       <button
         class="gap-2 mt-4 w-full btn-sm btn btn-error btn-outline md:btn-lg hover:btn-error"

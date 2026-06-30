@@ -19,6 +19,15 @@ const isStorybook = !!process.env.STORYBOOK
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 const vitePWAConfig = VitePWA({
+  // I ADDED THE BELOW FOR NOTIFI FEATURE 🅰️🅰️🅰️
+  strategies: 'injectManifest',
+  srcDir: 'src',
+  filename: 'sw.ts',
+  injectManifest: {
+    injectionPoint: 'self.__WB_MANIFEST',
+  },
+  // ------------------------------------------
+
   registerType: 'autoUpdate',
   includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
   manifest: {
