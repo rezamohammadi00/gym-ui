@@ -29,6 +29,7 @@
 import { ref } from 'vue'
 import { useToast } from '@/hooks/useToast'
 import { useUserStore } from '@/stores/user'
+import { api } from '@/lib/axios'
 
 type IProps = {
   id: string
@@ -53,20 +54,9 @@ const resetForm = () => {
 const update = async () => {
   isPending.value = true
   try {
-    const res = await fetch((import.meta as any).env.VITE_API_URL + '/subscriptions/' + props.id, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-      body: JSON.stringify({
-        description: description.value,
-      }),
+    await api.patch('/subscriptions/' + props.id, {
+      description: description.value,
     })
-    const json = await res.json()
-
-    if (json.status !== 'success') throw new Error(json.message)
-
     showToast('عملیات باموفقیت انجام شد.', 'success')
     resetForm()
     emit('afterCreate')

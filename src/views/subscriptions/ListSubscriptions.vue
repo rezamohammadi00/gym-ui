@@ -6,6 +6,7 @@ import {
   LucideSquareArrowRightExit,
   LucideDelete,
   ClipboardType,
+  LucidePencil,
 } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 
@@ -21,6 +22,7 @@ import DeleteSubModal from '@/components/subscriptions/DeleteSubModal.vue'
 import type { ISubscription } from '@/types/subscription'
 import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
+import UpdateSubscription from '@/components/subscriptions/UpdateSubscription.vue'
 
 const isShowingCard = ref(false)
 
@@ -102,6 +104,7 @@ const selectedSubscription = ref<ISubscription | null>(null)
 const modalsState = ref({
   description: false,
   deleteSub: false,
+  updateSub: false,
 })
 const handleModalToggle = ({
   selected,
@@ -120,6 +123,8 @@ const handleModalToggle = ({
     modalsState.value.description = !modalsState.value.description
   } else if (modalName === 'deleteSub') {
     modalsState.value.deleteSub = !modalsState.value.deleteSub
+  } else if (modalName === 'updateSub') {
+    modalsState.value.updateSub = !modalsState.value.updateSub
   } else {
   }
 }
@@ -220,7 +225,7 @@ const after = (modalName: string) => {
               <td>{{ toPersianDate(subscription?.createdAt) }}</td>
               <td>{{ toPersianDate(subscription?.endAt) }}</td>
               <td>
-                <div class="dropdown dropdown-end dropdown-sm">
+                <div class="dropdown dropdown-end dropdown-top dropdown-sm">
                   <label tabindex="0" class="btn btn-ghost btn-sm">
                     <MoreVertical class="w-4 h-4" />
                   </label>
@@ -238,6 +243,13 @@ const after = (modalName: string) => {
                           userId: subscription.userId._id!,
                         })
                       "
+                    />
+                    <DropdownItem
+                      v-if="userStore?.role === 'owner'"
+                      :icon="LucidePencil"
+                      label="ویرایش اشتراک"
+                      color="accent"
+                      @click="handleModalToggle({ selected: subscription, modalName: 'updateSub' })"
                     />
                     <DropdownItem
                       :icon="ClipboardType"
@@ -308,6 +320,27 @@ const after = (modalName: string) => {
           <h1 class="text-lg font-bold">لغو اشتراک</h1>
         </div>
         <DeleteSubModal @afterDelete="after('deleteSub')" :id="selectedSubscription?._id!" />
+      </BaseModal>
+    </SlideTransition>
+
+    <SlideTransition>
+      <BaseModal v-model="modalsState.updateSub" v-if="modalsState.updateSub">
+        <div class="flex justify-center mb-8">
+          <h1 class="text-lg font-bold">
+            ویرایش اشتراک ({{ selectedSubscription?.userId?.firstName }}
+            {{ selectedSubscription?.userId?.lastName }})
+          </h1>
+        </div>
+        <UpdateSubscription
+          :subscriptionInit="{
+            subscriptionPlanId: selectedSubscription?.subscriptionPlanId?._id!,
+            endAt: selectedSubscription?.endAt!,
+            isSpecial: selectedSubscription?.isSpecial!,
+            description: selectedSubscription?.description!,
+          }"
+          :id="selectedSubscription?._id!"
+          @after="after('updateSub')"
+        />
       </BaseModal>
     </SlideTransition>
   </div>

@@ -1,57 +1,75 @@
-export function toPersianDate(date: any, options = {}) {
+interface PersianDateOptions {
+  includeTime?: boolean
+  includeYear?: boolean
+  separator?: string
+  timeSeparator?: string
+  latinDigits?: boolean
+}
+
+function toDateObj(date: Date | string): Date {
+  const dateObj = typeof date === 'string' ? new Date(date) : date
+  if (isNaN(dateObj.getTime())) {
+    throw new RangeError(`Invalid date: ${date}`)
+  }
+  return dateObj
+}
+
+export function toPersianDate(date: Date | string, options: PersianDateOptions = {}) {
   const {
     includeTime = false,
     includeYear = false,
     separator = '/',
-    timeSeparator = ':'
-  } = options as any;
+    timeSeparator = ':',
+    latinDigits = false,
+  } = options
 
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  const dateObj = toDateObj(date)
 
-  // Build format options dynamically
-  const formatOptions = {
-    year: includeYear ? 'numeric' : undefined,
+  // Always request the year so we can reliably strip it later if not wanted.
+  const formatOptions: Intl.DateTimeFormatOptions & { numberingSystem?: string } = {
+    year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     ...(includeTime && {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false
-    })
-  };
+      hour12: false,
+    }),
+    ...(latinDigits && { numberingSystem: 'latn' }),
+  }
 
-  // Remove undefined fields (Intl does not like undefined)
-  Object.keys(formatOptions).forEach(
-    key => formatOptions[key] === undefined && delete formatOptions[key]
-  );
-
-  const persianDate = new Intl.DateTimeFormat('fa-IR', formatOptions).format(dateObj);
+  const persianDate = new Intl.DateTimeFormat('fa-IR', formatOptions).format(dateObj)
 
   // Replace separators
-  let formatted = persianDate.replace(/\//g, separator);
+  let formatted = persianDate.replace(/\//g, separator)
 
-  // Clean time formatting
+  // Clean time formatting (consume the space already following ، to avoid doubling it)
   if (includeTime) {
-    formatted = formatted.replace(/،/g, ' ').replace(/:/g, timeSeparator);
+    formatted = formatted.replace(/،\s*/g, ' ').replace(/:/g, timeSeparator)
   }
 
-  // If year is excluded → remove first 4 digits + separator
+  // Strip the leading year + separator if it wasn't requested
   if (!includeYear) {
-    // Persian digits can be matched safely with regex
-    formatted = formatted.replace(/^[\u06F0-\u06F9]{4}[/\-.]/, '');
+    const escapedSep = separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    formatted = formatted.replace(new RegExp(`^[\\u06F0-\\u06F90-9]{4}${escapedSep}`), '')
   }
 
-  return formatted;
+  return formatted
 }
 
-export function addDays(date: any, days: any) {
-  const dateObj = typeof date === 'string' ? new Date(date) : new Date(date);
-  dateObj.setDate(dateObj.getDate() + days);
-  return dateObj;
+export function addDays(date: Date | string, days: number): Date {
+  const dateObj = toDateObj(date)
+  const result = new Date(dateObj)
+  result.setDate(result.getDate() + days)
+  return result
 }
 
-export function toPersianDateWithOffset(date: any, daysToAdd = 0, options = {}) {
-  const adjustedDate = daysToAdd !== 0 ? addDays(date, daysToAdd) : date;
-  return toPersianDate(adjustedDate, options);
+export function toPersianDateWithOffset(
+  date: Date | string,
+  daysToAdd = 0,
+  options: PersianDateOptions = {},
+) {
+  const adjustedDate = daysToAdd !== 0 ? addDays(date, daysToAdd) : date
+  return toPersianDate(adjustedDate, options)
 }
