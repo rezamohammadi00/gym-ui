@@ -1,5 +1,5 @@
 <template>
-  <GoogleLogin :callback="callback" class="w-full" />
+  <GoogleLogin :callback="callback" />
   <!-- <GoogleLogin :callback="callback" class="w-full" popup-type="TOKEN">
     <button class="w-full flex items-center gap-2 btn btn-neutral">
       <img :src="google" alt="Google" class="w-5 h-5" />

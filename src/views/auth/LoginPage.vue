@@ -51,7 +51,7 @@
               <span v-else>ورود</span>
             </button>
 
-            <div class="mt-3">
+            <div class="mt-3 flex justify-center">
               <ContinueByGoogle />
             </div>
           </div>
