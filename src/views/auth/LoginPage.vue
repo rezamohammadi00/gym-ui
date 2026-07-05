@@ -50,6 +50,10 @@
               <span v-if="isPending" class="loading loading-spinner loading-sm"></span>
               <span v-else>ورود</span>
             </button>
+
+            <div class="mt-3">
+              <ContinueByGoogle />
+            </div>
           </div>
         </form>
       </div>
@@ -67,6 +71,7 @@ import { useUserStore } from '@/stores/user'
 import { useToast } from '@/hooks/useToast'
 import { storage } from '@/lib/utils/storage'
 import { api } from '@/lib/axios'
+import ContinueByGoogle from '@/components/UI/continueByGoogle/ContinueByGoogle.vue'
 
 const { showToast } = useToast()
 

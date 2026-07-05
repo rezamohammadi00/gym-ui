@@ -38,6 +38,9 @@ importers:
       vue-router:
         specifier: ^5.0.4
         version: 5.0.7(@vue/compiler-sfc@3.5.35)(pinia@3.0.4(typescript@6.0.3)(vue@3.5.35(typescript@6.0.3)))(vue@3.5.35(typescript@6.0.3))
+      vue3-google-login:
+        specifier: ^2.1.4
+        version: 2.1.4(vue@3.5.35(typescript@6.0.3))
       vue3-persian-datetime-picker:
         specifier: ^1.2.2
         version: 1.2.2
@@ -4747,6 +4750,11 @@ packages:
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
+
+  vue3-google-login@2.1.4:
+    resolution: {integrity: sha512-bWYd/vGMgOH001O0w2XI2K4MBr4+SCc2rWJJvqgo/nIuh88hItTCwVBINt5deKeDUILW2LbjXD0RDG2h8h7TDw==}
+    peerDependencies:
+      vue: ^3.0.3
 
   vue3-persian-datetime-picker@1.2.2:
     resolution: {integrity: sha512-d7nkj5vgtUvEXZboSdRmP1uwBfXvXgXqdvsOOMQb34jiMZU/aBDrTYWTEe1N+XKF9pvTTJn8Rws9ttJmyhK/hw==}
@@ -9642,6 +9650,10 @@ snapshots:
       '@volar/typescript': 2.4.28
       '@vue/language-core': 3.3.2
       typescript: 6.0.3
+
+  vue3-google-login@2.1.4(vue@3.5.35(typescript@6.0.3)):
+    dependencies:
+      vue: 3.5.35(typescript@6.0.3)
 
   vue3-persian-datetime-picker@1.2.2:
     dependencies:
