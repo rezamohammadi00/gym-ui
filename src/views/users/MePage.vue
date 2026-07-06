@@ -155,7 +155,7 @@ const after = () => {
 }
 
 const isUploading = ref(false)
-const handleAvatarUpload = async (e) => {
+const handleAvatarUpload = async (e: any) => {
   const file = e.target.files?.[0]
   if (!file) return
 

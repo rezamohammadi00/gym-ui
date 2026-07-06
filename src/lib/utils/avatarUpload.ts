@@ -1,6 +1,6 @@
 import { api } from '../axios'
 
-export const avatarUpload = async (file) => {
+export const avatarUpload = async (file: any) => {
   const formData = new FormData()
   formData.append('avatar', file)
 

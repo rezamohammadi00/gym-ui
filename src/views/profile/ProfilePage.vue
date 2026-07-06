@@ -77,9 +77,7 @@ const getAssistant = async () => {
     })
 
     assistant.value = res?.data?.data?.user
-  } catch (ex) {
-    console.log('Error💥:', ex)
-  }
+  } catch {}
 }
 
 onMounted(() => {
@@ -87,7 +85,7 @@ onMounted(() => {
 })
 
 const isUploading = ref(false)
-const handleAvatarUpload = async (e) => {
+const handleAvatarUpload = async (e: any) => {
   const file = e.target.files?.[0]
   if (!file) return
 
