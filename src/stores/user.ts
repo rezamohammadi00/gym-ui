@@ -45,6 +45,11 @@ export const useUserStore = defineStore('user', () => {
     user.value = userData
   }
 
+  const setAvatar = (avatarUrl: string) => {
+    const updatedUser = { ...user.value, avatar: avatarUrl }
+    localStorage.setItem(USER_KEY, JSON.stringify(updatedUser))
+    user.value = updatedUser
+  }
   // --- Public API ---
   return {
     token,
@@ -55,5 +60,6 @@ export const useUserStore = defineStore('user', () => {
     login,
     logout,
     setUser,
+    setAvatar,
   }
 })

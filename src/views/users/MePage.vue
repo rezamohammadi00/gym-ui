@@ -3,7 +3,6 @@ import { useRouter } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import {
-  User,
   Phone,
   Building2,
   KeyRound,
@@ -12,6 +11,7 @@ import {
   LogIn,
   LogOut,
   Dumbbell,
+  Plus,
 } from 'lucide-vue-next'
 
 import { useUserStore } from '@/stores/user'
@@ -22,6 +22,10 @@ import ChangePassModal from '@/components/auth/ChangePassModal.vue'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import InstallButton from '@/components/UI/InstallButton.vue'
 import { storage } from '@/lib/utils/storage'
+import { avatarUpload } from '@/lib/utils/avatarUpload'
+import { api } from '@/lib/axios'
+
+const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -35,14 +39,9 @@ const logout = () => {
 const tenant = ref<any>(null)
 const getTenant = async () => {
   try {
-    const res = await axios.get((import.meta as any).env.VITE_API_URL + '/tenants/me', {
-      headers: {
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    })
+    const res = await api.get('/tenants/me')
     tenant.value = res.data.data.tenant
   } catch (ex: any) {
-    console.error('Error💥:', ex)
     if (ex?.message === 'Request failed with status code 401') {
       logout()
     }
@@ -59,7 +58,6 @@ const getSubscription = async () => {
     })
     subscription.value = res.data.data.subscription
   } catch (ex: any) {
-    console.error('Error💥:', ex)
     if (ex?.message === 'Request failed with status code 401') {
       logout()
     }
@@ -145,6 +143,7 @@ const deleteCheckIn = async () => {
 const modalsState = ref({
   changePass: false,
 })
+
 const handleModalToggle = ({ modalName }: { modalName: string }) => {
   if (modalName === 'changePass') {
     modalsState.value.changePass = !modalsState.value.changePass
@@ -153,6 +152,26 @@ const handleModalToggle = ({ modalName }: { modalName: string }) => {
 const after = () => {
   handleModalToggle({ modalName: 'changePass' })
   logout()
+}
+
+const isUploading = ref(false)
+const handleAvatarUpload = async (e) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+
+  isUploading.value = true
+  try {
+    const { data } = await avatarUpload(file)
+
+    showToast('عملیات باموفقیت انجام شد', 'success')
+
+    userStore.setAvatar(data?.data?.Key)
+    e.target.value = ''
+  } catch {
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید', 'error')
+  } finally {
+    isUploading.value = false
+  }
 }
 </script>
 
@@ -181,15 +200,38 @@ const after = () => {
           <!-- Avatar Card (overlapping header) -->
           <div class="relative -mt-16 shadow-xl card bg-base-100">
             <div class="items-center pt-6 pb-4 card-body">
-              <div
-                class="avatar placeholder"
-                :class="checkIn?.state === 'in' ? 'online' : 'offline'"
-              >
-                <div
-                  class="flex justify-center items-center w-24 rounded-full ring ring-offset-2 sm:w-28 lg:w-32 ring-primary ring-offset-base-100 bg-base-200"
+              <div class="relative">
+                <!-- avatar -->
+                <a
+                  v-if="userStore?.user?.avatar"
+                  :href="VITE_IMG_PATH + userStore?.user?.avatar"
+                  target="blank"
                 >
-                  <User class="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 text-primary" />
+                  <div class="avatar">
+                    <div
+                      class="ring-primary ring-offset-base-100 w-24 rounded-full ring-2 ring-offset-2"
+                    >
+                      <img :src="`${VITE_IMG_PATH}${userStore?.user?.avatar}?t=${Date.now()}`" />
+                    </div>
+                  </div>
+                </a>
+                <div class="avatar avatar-placeholder" v-else>
+                  <div class="bg-neutral text-neutral-content w-24 rounded-full">
+                    <span class="text-3xl">{{ userStore?.name?.slice(0, 1) }}</span>
+                  </div>
                 </div>
+                <!-- upload icon -->
+                <label :for="isUploading ? '' : 'avatar-upload'" class="absolute -top-1 -right-2">
+                  <span class="loading loading-spinner loading-md" v-if="isUploading"></span>
+                  <Plus class="size-8 text-gray-50 rounded-full border cursor-pointer" v-else />
+                  <input
+                    id="avatar-upload"
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="handleAvatarUpload"
+                  />
+                </label>
               </div>
               <h2 class="mt-3 text-2xl font-bold text-center sm:text-3xl">
                 {{ userStore.name }}

@@ -7,4 +7,5 @@ export type IUser = {
   gender: string
   phone: string
   cardId?: string
+  avatar?: string
 }

@@ -25,6 +25,8 @@ import { useUserStore } from '@/stores/user'
 import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 
+const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
+
 const userStore = useUserStore()
 const { showToast } = useToast()
 
@@ -202,7 +204,25 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
               :key="user._id"
               class="text-right transition-colors hover:bg-base-200/50"
             >
-              <td>
+              <td class="flex items-center gap-3">
+                <div class="hidden md:block">
+                  <div class="avatar" v-if="user?.avatar">
+                    <a :href="VITE_IMG_PATH + user?.avatar" target="blank">
+                      <div class="mask mask-squircle h-12 w-12">
+                        <img
+                          :src="VITE_IMG_PATH + user?.avatar"
+                          alt="Avatar Tailwind CSS Component"
+                        />
+                      </div>
+                    </a>
+                  </div>
+                  <div class="avatar avatar-placeholder" v-else>
+                    <div class="bg-neutral mask mask-squircle h-10 w-10">
+                      <span class="text-xl">{{ user?.firstName?.slice(0, 1) }}</span>
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <div
                     :class="[
