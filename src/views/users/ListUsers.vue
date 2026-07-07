@@ -208,7 +208,7 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
                 <div class="hidden md:block">
                   <div class="avatar" v-if="user?.avatar">
                     <a :href="VITE_IMG_PATH + user?.avatar" target="blank">
-                      <div class="mask mask-squircle h-12 w-12">
+                      <div class="mask mask-squircle h-10 w-10">
                         <img
                           :src="VITE_IMG_PATH + user?.avatar"
                           alt="Avatar Tailwind CSS Component"

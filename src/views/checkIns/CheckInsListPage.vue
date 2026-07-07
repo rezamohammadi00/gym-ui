@@ -198,7 +198,7 @@ s any
                     </a>
                   </div>
                   <div class="avatar avatar-placeholder" v-else>
-                    <div class="bg-neutral mask mask-squircle h-12 w-12">
+                    <div class="bg-neutral mask mask-squircle h-10 w-10">
                       <span class="text-xl">{{ checkIn?.userId?.firstName?.slice(0, 1) }}</span>
                     </div>
                   </div>
