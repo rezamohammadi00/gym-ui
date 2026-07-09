@@ -13,6 +13,8 @@ const CheckInsListPage = () => import('@/views/checkIns/CheckInsListPage.vue')
 const ListSubscriptions = () => import('@/views/subscriptions/ListSubscriptions.vue')
 const AttendancePage = () => import('@/views/attendance/AttendancePage.vue')
 const CheckOutsListPage = () => import('@/views/checkIns/CheckOutsListPage.vue')
+const ListDeactivatedSubscriptions = () =>
+  import('@/views/subscriptions/ListDeactivatedSubscriptions.vue')
 
 // Configuration
 NProgress.configure({ showSpinner: false, speed: 300 })
@@ -71,6 +73,12 @@ const routes = [
     path: '/subscriptions',
     name: 'Subscriptions',
     component: ListSubscriptions,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/subscriptions/deactivated',
+    name: 'DeactivatedSubscriptions',
+    component: ListDeactivatedSubscriptions,
     meta: { requiresAuth: true },
   },
   {

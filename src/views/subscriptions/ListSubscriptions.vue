@@ -60,9 +60,6 @@ const getSubscriptions = async ({ search: searchTerm }: { search: string }) => {
         limit: 5,
         // fields: 'firstName,phone',
       },
-      headers: {
-        authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
     })
     subscriptions.value = data.data.subscriptions
     totalPages.value = data.meta.totalPages
@@ -140,8 +137,14 @@ const after = (modalName: string) => {
   <div class="flex flex-col gap-4 md:min-h-[120vh]">
     <div class="flex flex-col gap-1 items-center py-4 bg-primary relative">
       <CalendarCheck class="w-6 h-6" />
-      <h1 class="font-bold text-md">لیست کاربرانی که اشتراک دارند</h1>
-      <p class="text-sm text-gray-300">تعداد مشترکین: {{ totalSubscription || 0 }}</p>
+      <h1 class="font-bold text-md">لیست اشتراک های فعال</h1>
+      <p class="text-sm text-gray-300">تعداد اشتراک های فعال: {{ totalSubscription || 0 }}</p>
+      <router-link
+        to="/subscriptions/deactivated"
+        class="text-xs text-gray-300 underline underline-offset-4"
+      >
+        <p class="text-xs text-gray-300">دیدن اشتراک های تمام شده</p>
+      </router-link>
       <AttendanceBox />
     </div>
     <div class="px-4">
