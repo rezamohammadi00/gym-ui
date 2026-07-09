@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { CalendarCheck, MoreVertical, ClipboardType, LucideDelete } from 'lucide-vue-next'
+import { CalendarCheck, MoreVertical, ClipboardType, Trash2 } from 'lucide-vue-next'
 
 import { toPersianDate } from '@/lib/utils/persianDate'
 import FilterBox from '@/components/UI/FilterBox.vue'
@@ -45,6 +45,7 @@ const getDeactivatedSubscriptions = async ({ search: searchTerm }: { search: str
         page: currentPage.value,
         limit: 5,
         isActive: false,
+        sortBy: 'endAt', //'updatedAt'
         // fields: 'firstName,phone',
       },
     })
@@ -99,12 +100,12 @@ const after = (modalName: string) => {
 const { showToast } = useToast()
 const userStore = useUserStore()
 const deleteSub = async (id: string) => {
-  const isConfirmed = confirm('آیا مطمئنید میخواهید اشتراک را برای همیشه حذف کنید؟')
+  const isConfirmed = confirm('آیا مطمئنید میخواهید اشتراک را حذف کنید؟')
   if (!isConfirmed) return
 
   try {
     await api.delete(`/subscriptions/${id}?isSoft=false`)
-    showToast('اشتراک  باموفقیت حذف شد.', 'success')
+    showToast('اشتراک  باموفقیت حذف شد', 'success')
     after('')
   } catch {
     showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
@@ -120,8 +121,8 @@ const deleteSub = async (id: string) => {
       <p class="text-sm text-gray-300">
         تعداد اشتراک های تمام شده: {{ totalDeactivatedSubscription || 0 }}
       </p>
-      <router-link to="/subscriptions" class="text-xs text-gray-300 underline underline-offset-4">
-        <p class="text-xs text-gray-300">دیدن اشتراک های فعال</p>
+      <router-link to="/subscriptions" class="text-xs text-success underline underline-offset-4">
+        <p class="text-xs text-success">دیدن لیست کاربران دارای اشتراک فعال</p>
       </router-link>
       <AttendanceBox />
     </div>
@@ -173,7 +174,7 @@ const deleteSub = async (id: string) => {
               v-for="subscription in deactivatedSubscriptions"
               :key="subscription._id"
               class="text-right"
-              :class="subscription?.description ? 'bg-warning/10' : ''"
+              :class="subscription?.description ? 'bg-warning/10' : 'bg-error/10'"
             >
               <td class="flex items-center gap-3">
                 <div class="hidden md:block">
@@ -239,7 +240,7 @@ const deleteSub = async (id: string) => {
                     />
                     <DropdownItem
                       v-if="userStore?.role === 'owner'"
-                      :icon="LucideDelete"
+                      :icon="Trash2"
                       label="حذف اشتراک"
                       color="error"
                       @click="deleteSub(subscription?._id)"

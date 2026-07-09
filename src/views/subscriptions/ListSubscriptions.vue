@@ -7,6 +7,7 @@ import {
   LucideDelete,
   ClipboardType,
   LucidePencil,
+  Trash2,
 } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 
@@ -18,7 +19,6 @@ import { useUserStore } from '@/stores/user'
 import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
-import DeleteSubModal from '@/components/subscriptions/DeleteSubModal.vue'
 import type { ISubscription } from '@/types/subscription'
 import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
@@ -102,7 +102,6 @@ const goTo = (page: number) => {
 const selectedSubscription = ref<ISubscription | null>(null)
 const modalsState = ref({
   description: false,
-  deleteSub: false,
   updateSub: false,
 })
 const handleModalToggle = ({
@@ -120,8 +119,6 @@ const handleModalToggle = ({
 
   if (modalName === 'description') {
     modalsState.value.description = !modalsState.value.description
-  } else if (modalName === 'deleteSub') {
-    modalsState.value.deleteSub = !modalsState.value.deleteSub
   } else if (modalName === 'updateSub') {
     modalsState.value.updateSub = !modalsState.value.updateSub
   } else {
@@ -131,19 +128,36 @@ const after = (modalName: string) => {
   handleModalToggle({ modalName: modalName, selected: selectedSubscription.value! })
   getSubscriptions({ search: search.value })
 }
+
+const deleteSub = async ({ id, isSoft }: { id: string; isSoft: boolean }) => {
+  const isConfirmed = confirm(
+    `آیا مطمئنید میخواهید اشتراک را ${isSoft ? 'به اتمام برسانید' : 'حذف کنید'}؟`,
+  )
+  if (!isConfirmed) return
+
+  try {
+    await api.delete(`/subscriptions/${id}?isSoft=${isSoft}`)
+    showToast('عملیات باموفقیت انجام شد', 'success')
+    after('')
+  } catch {
+    showToast('عملیات باشکست مواجه شد.لطفا دوباره تلاش کنید.', 'error')
+  }
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-4 md:min-h-[120vh]">
     <div class="flex flex-col gap-1 items-center py-4 bg-primary relative">
       <CalendarCheck class="w-6 h-6" />
-      <h1 class="font-bold text-md">لیست اشتراک های فعال</h1>
-      <p class="text-sm text-gray-300">تعداد اشتراک های فعال: {{ totalSubscription || 0 }}</p>
+      <h1 class="font-bold text-md">لیست کاربران دارای اشتراک فعال</h1>
+      <p class="text-sm text-gray-300">
+        تعداد کاربران دارای اشتراک فعال: {{ totalSubscription || 0 }}
+      </p>
       <router-link
         to="/subscriptions/deactivated"
-        class="text-xs text-gray-300 underline underline-offset-4"
+        class="text-xs text-error underline underline-offset-4"
       >
-        <p class="text-xs text-gray-300">دیدن اشتراک های تمام شده</p>
+        <p class="text-xs text-error font-bold">دیدن اشتراک های تمام شده</p>
       </router-link>
       <AttendanceBox />
     </div>
@@ -203,7 +217,7 @@ const after = (modalName: string) => {
               v-for="subscription in subscriptions"
               :key="subscription._id"
               class="text-right"
-              :class="subscription?.description ? 'bg-warning/10' : ''"
+              :class="subscription?.description ? 'bg-warning/10' : 'bg-success/10'"
             >
               <td class="flex items-center gap-3">
                 <div class="hidden md:block">
@@ -286,10 +300,17 @@ const after = (modalName: string) => {
                     />
                     <DropdownItem
                       v-if="userStore?.role === 'owner'"
-                      :icon="LucideDelete"
-                      label="لغو اشتراک کاربر"
+                      :icon="Trash2"
+                      label="حذف اشتراک"
                       color="error"
-                      @click="handleModalToggle({ selected: subscription, modalName: 'deleteSub' })"
+                      @click="deleteSub({ id: subscription._id, isSoft: false })"
+                    />
+                    <DropdownItem
+                      v-if="userStore?.role === 'owner'"
+                      :icon="LucideDelete"
+                      label="اتمام اشتراک"
+                      color="gray"
+                      @click="deleteSub({ id: subscription._id, isSoft: true })"
                     />
                   </ul>
                 </div>
@@ -336,15 +357,6 @@ const after = (modalName: string) => {
           @afterCreate="after('description')"
           :id="selectedSubscription?._id!"
         />
-      </BaseModal>
-    </SlideTransition>
-
-    <SlideTransition>
-      <BaseModal v-model="modalsState.deleteSub" v-if="modalsState.deleteSub">
-        <div class="flex justify-center mb-8">
-          <h1 class="text-lg font-bold">لغو اشتراک</h1>
-        </div>
-        <DeleteSubModal @afterDelete="after('deleteSub')" :id="selectedSubscription?._id!" />
       </BaseModal>
     </SlideTransition>
 
