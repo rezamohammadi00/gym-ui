@@ -8,7 +8,8 @@
           </label>
           <textarea v-model="description" class="w-full textarea textarea-bordered min-h-20" />
           <div class="label w-full text-wrap opacity-80 text-xs mt-px">
-            ⚠️اگر برای اشتراک توضیحات بنویسید در جدول اشتراک‌ها و حاضرین ان ردیف رنگی میشود.
+            ⚠️اگر برای اشتراک توضیحات بنویسید در جدول اشتراک‌ها (فعال و تمام شده) و حاضرین ، ان ردیف
+            رنگی میشود.
           </div>
         </div>
 
