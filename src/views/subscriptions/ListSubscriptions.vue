@@ -4,7 +4,7 @@ import {
   CalendarCheck,
   MoreVertical,
   LucideSquareArrowRightExit,
-  LucideDelete,
+  // LucideDelete,
   ClipboardType,
   LucidePencil,
   Trash2,
@@ -305,13 +305,13 @@ const deleteSub = async ({ id, isSoft }: { id: string; isSoft: boolean }) => {
                       color="error"
                       @click="deleteSub({ id: subscription._id, isSoft: false })"
                     />
-                    <DropdownItem
+                    <!-- <DropdownItem
                       v-if="userStore?.role === 'owner'"
                       :icon="LucideDelete"
                       label="اتمام اشتراک"
                       color="gray"
                       @click="deleteSub({ id: subscription._id, isSoft: true })"
-                    />
+                    /> -->
                   </ul>
                 </div>
               </td>
