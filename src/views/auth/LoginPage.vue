@@ -1,7 +1,7 @@
 <template>
   <div class="flex justify-center items-center min-h-screen bg-base-200">
-    <div class="w-full max-w-sm shadow-xl card bg-base-100">
-      <div class="card-body">
+    <div class="w-full max-w-sm lg:max-w-4xl lg:flex-row shadow-xl card bg-base-100">
+      <div class="card-body justify-center">
         <div class="mb-4 space-y-1">
           <h2 class="text-2xl font-bold text-center text-primary">کی تو شه؟</h2>
           <p class="text-center text-gray-400 text-md">برای ورود فرم زیر را تکمیل کنید.</p>
@@ -51,13 +51,34 @@
               <span v-else>ورود</span>
             </button>
 
-            <div class="mt-3 flex justify-center">
-              <ContinueByGoogle />
-            </div>
+            <!-- //? OAUTH not stable to release -->
+            <!-- <div class="mt-3 flex justify-center"> -->
+            <!-- <ContinueByGoogle /> -->
+            <!-- </div> -->
+
+            <!-- //? OPT not stable to release -->
+            <!-- <div class="mt-3 flex justify-center">
+              <span
+                @click="handleModalToggle('optModal')"
+                class="text-xs underline underline-offset-2 text-gray-500 cursor-pointer hover:text-primary"
+                >ورود با شماره موبایل</span
+              >
+            </div> -->
           </div>
         </form>
       </div>
+
+      <img src="/logo.png" class="size-96 hidden lg:block" />
     </div>
+    <!-- modals -->
+    <SlideTransition>
+      <BaseModal v-model="modalsState.optModal" v-if="modalsState.optModal">
+        <div class="flex justify-center mb-8">
+          <h1 class="text-lg font-bold">ورود با شماره موبایل</h1>
+        </div>
+        <OptModal />
+      </BaseModal>
+    </SlideTransition>
   </div>
 </template>
 
@@ -71,7 +92,17 @@ import { useUserStore } from '@/stores/user'
 import { useToast } from '@/hooks/useToast'
 import { storage } from '@/lib/utils/storage'
 import { api } from '@/lib/axios'
-import ContinueByGoogle from '@/components/UI/continueByGoogle/ContinueByGoogle.vue'
+import OptModal from '@/components/auth/OptModal.vue'
+import SlideTransition from '@/components/UI/SlideTransition.vue'
+import BaseModal from '@/components/UI/BaseModal.vue'
+// import ContinueByGoogle from '@/components/UI/continueByGoogle/ContinueByGoogle.vue'
+
+const modalsState = ref({
+  optModal: false,
+})
+// const handleModalToggle = (modalName: keyof typeof modalsState.value) => {
+//   modalsState.value[modalName] = !modalsState.value[modalName as keyof typeof modalsState.value]
+// }
 
 const { showToast } = useToast()
 
