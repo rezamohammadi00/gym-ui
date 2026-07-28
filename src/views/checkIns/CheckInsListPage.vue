@@ -12,6 +12,7 @@ import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import type { ICheckOut } from '@/types/checkOut'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
+import AppCalendar from '@/components/UI/AppCalendar.vue'
 
 const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
@@ -127,6 +128,9 @@ s any
         <p class="text-xs text-gray-300">تعداد افراد خارج شده: {{ totalCheckOut || 0 }}</p>
       </router-link>
       <AttendanceBox @after="getCheckIns({ search })" />
+      <div class="absolute right-2 top-6">
+        <AppCalendar />
+      </div>
     </div>
     <div class="px-4">
       <FilterBox @filter="getCheckIns" />

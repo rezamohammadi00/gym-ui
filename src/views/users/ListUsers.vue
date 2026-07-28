@@ -24,6 +24,7 @@ import FilterBox from '@/components/UI/FilterBox.vue'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
+import AppCalendar from '@/components/UI/AppCalendar.vue'
 
 const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
@@ -160,6 +161,9 @@ const handleAssignRole = async ({ user }: { user: IUser }) => {
       <h1 class="font-bold text-md">لیست کل کاربران</h1>
       <p class="text-sm text-gray-300">تعداد کاربران: {{ totalUser || 0 }}</p>
       <AttendanceBox />
+      <div class="absolute right-2 top-3">
+        <AppCalendar />
+      </div>
     </div>
     <div class="px-4">
       <FilterBox @filter="getUsers" />

@@ -13,6 +13,7 @@ import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 import { useToast } from '@/hooks/useToast'
 import { useUserStore } from '@/stores/user'
+import AppCalendar from '@/components/UI/AppCalendar.vue'
 
 const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
@@ -125,6 +126,9 @@ const deleteSub = async (id: string) => {
         <p class="text-xs text-success">دیدن لیست کاربران دارای اشتراک فعال</p>
       </router-link>
       <AttendanceBox />
+      <div class="absolute right-2 top-6">
+        <AppCalendar />
+      </div>
     </div>
     <div class="px-4">
       <FilterBox @filter="getDeactivatedSubscriptions" />

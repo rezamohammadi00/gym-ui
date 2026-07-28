@@ -11,6 +11,7 @@ import SlideTransition from '@/components/UI/SlideTransition.vue'
 import BaseModal from '@/components/UI/BaseModal.vue'
 import UpdateSubscriptionDescription from '@/components/subscriptions/UpdateSubscriptionDescription.vue'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
+import AppCalendar from '@/components/UI/AppCalendar.vue'
 
 const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
@@ -109,6 +110,9 @@ const after = (modalName: string) => {
         <p class="text-xs text-gray-300">تعداد حاضرین: {{ totalCheckIn || 0 }}</p>
       </router-link>
       <AttendanceBox @after="getCheckOuts({ search })" />
+      <div class="absolute right-2 top-6">
+        <AppCalendar />
+      </div>
     </div>
     <div class="px-4">
       <FilterBox @filter="getCheckOuts" />

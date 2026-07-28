@@ -23,6 +23,7 @@ import type { ISubscription } from '@/types/subscription'
 import { api } from '@/lib/axios'
 import AttendanceBox from '@/components/attendance/attendanceBox.vue'
 import UpdateSubscription from '@/components/subscriptions/UpdateSubscription.vue'
+import AppCalendar from '@/components/UI/AppCalendar.vue'
 
 const VITE_IMG_PATH = import.meta.env.VITE_IMG_PATH
 
@@ -160,6 +161,9 @@ const deleteSub = async ({ id, isSoft }: { id: string; isSoft: boolean }) => {
         <p class="text-xs text-error font-bold">دیدن اشتراک های تمام شده</p>
       </router-link>
       <AttendanceBox />
+      <div class="absolute right-2 top-6">
+        <AppCalendar />
+      </div>
     </div>
     <div class="px-4">
       <FilterBox @filter="getSubscriptions" />
